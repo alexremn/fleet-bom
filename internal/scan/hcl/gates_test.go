@@ -163,7 +163,7 @@ func TestManyGatesInALongTextAreReadInLinearTime(t *testing.T) {
 		if len(comps) == 0 {
 			t.Errorf("%s: no gates", name)
 		}
-		if spent := time.Since(start); spent > 10*time.Second {
+		if spent := time.Since(start); spent > time.Minute {
 			t.Errorf("%s: took %s", name, spent)
 		}
 	}

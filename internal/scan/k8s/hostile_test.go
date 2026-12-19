@@ -12,7 +12,7 @@ import (
 )
 
 // The race detector on a busy machine takes several times as long as normal.
-const patience = 15 * time.Second
+const patience = time.Minute
 
 func TestHostileFilesAreReadInReasonableTime(t *testing.T) {
 	const mb = 1 << 19

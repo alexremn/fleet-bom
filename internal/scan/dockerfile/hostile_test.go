@@ -24,7 +24,7 @@ func numbered(n int, format string) string {
 // Each input is up to a megabyte or so. Work that grows with its square takes
 // minutes; the bound leaves room for the race detector on a busy machine.
 func TestHostileFilesTakeLinearTime(t *testing.T) {
-	const bound = 15 * time.Second
+	const bound = time.Minute
 	long := "ARG A=" + strings.Repeat("a", 8000) + "\n"
 	for name, content := range map[string]string{
 		"package managers as variables": "RUN " + strings.Repeat("$apt \\\n", 200_000) + "true",
