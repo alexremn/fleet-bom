@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `helm-chart`, and the images that an Argo CD source gives to Kustomize as `image`.
 - The date of the built-in rules, in `fleet-bom version` (a second line) and `catalog list` (`built_in_as_of` in JSON).
 - `fleet-bom --version`.
+- The GitHub Action is also at the root of the repository: `uses: alexremn/fleet-bom@<version>`. The path
+  `alexremn/fleet-bom/action` keeps working.
 
 ### Changed
 

@@ -53,7 +53,7 @@ else
   # GOTOOLCHAIN: actions/setup-go and the golang images set it to "local", which
   # fails when the caller's Go is older than the one go.mod asks for.
   CGO_ENABLED=0 GOFLAGS=-mod=readonly GOWORK=off GOTOOLCHAIN=auto \
-    go build -C "$GITHUB_ACTION_PATH/.." -trimpath -o "$binary" ./cmd/fleet-bom ||
+    go build -C "$(dirname -- "$0")/.." -trimpath -o "$binary" ./cmd/fleet-bom ||
     fail "could not build fleet-bom, see the output of go above: $hint"
 fi
 

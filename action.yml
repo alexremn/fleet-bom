@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0
+# In the repository twice: at the root, where GitHub Marketplace looks for it, and in action/, the path of v0.1.0.
+# A test keeps the two files equal, except for the path of the script.
+name: fleet-bom
+description: Find affected runtimes, deprecated cloud versions and removed Kubernetes feature gates, with file, line and owner.
+author: alexremn
+
+branding:
+  icon: search
+  color: blue
+
+inputs:
+  paths:
+    description: Directories to scan, one per line. Annotations and SARIF locations are relative to the repository root, or to the scanned directory when it holds no .git.
+    required: false
+    default: "."
+  catalog:
+    description: Extra rule files or directories, one per line. A rule replaces the built-in rule with the same ID.
+    required: false
+    default: ""
+  only:
+    description: Comma-separated advisory IDs to evaluate. Empty evaluates all.
+    required: false
+    default: ""
+  severity:
+    description: Lowest severity to report (low, medium, high or critical). Empty means low.
+    required: false
+    default: ""
+  fail-on:
+    description: Lowest reported severity that makes the step fail with exit code 2. Empty means low.
+    required: false
+    default: ""
+  ignore-file:
+    description: An ignore file that applies to every scanned repository, besides each repository's own .fleet-bom-ignore.
+    required: false
+    default: ""
+  sarif-file:
+    description: Where to write the SARIF report. Empty means fleet-bom/fleet-bom.sarif in the runner's temporary directory.
+    required: false
+    default: ""
+  summary:
+    description: Write the report to the job summary. Set to "false" to switch it off.
+    required: false
+    default: "true"
+  annotations:
+    description: Annotate the affected lines. Set to "false" to switch it off.
+    required: false
+    default: "true"
+  binary:
+    description: Path of an existing fleet-bom executable. Empty builds it from the action's own source, which needs Go on the runner.
+    required: false
+    default: ""
+
+outputs:
+  exit-code:
+    description: 0 for no match, 2 for matches at or above fail-on, 1 for an error or an incomplete scan.
+    value: ${{ steps.scan.outputs.exit-code }}
+  sarif-file:
+    description: Path of the SARIF report, for github/codeql-action/upload-sarif.
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: fleet-bom
+      id: scan
+      shell: bash
+      # Inputs reach the script only through env, never inside the run text.
+      env:
+        FLEET_BOM_PATHS: ${{ inputs.paths }}
+        FLEET_BOM_CATALOG: ${{ inputs.catalog }}
+        FLEET_BOM_ONLY: ${{ inputs.only }}
+        FLEET_BOM_SEVERITY: ${{ inputs.severity }}
+        FLEET_BOM_FAIL_ON: ${{ inputs.fail-on }}
+        FLEET_BOM_IGNORE_FILE: ${{ inputs.ignore-file }}
+        FLEET_BOM_SARIF_FILE: ${{ inputs.sarif-file }}
+        FLEET_BOM_SUMMARY: ${{ inputs.summary }}
+        FLEET_BOM_ANNOTATIONS: ${{ inputs.annotations }}
+        FLEET_BOM_BINARY: ${{ inputs.binary }}
+      run: bash "$GITHUB_ACTION_PATH/action/entrypoint.sh"
