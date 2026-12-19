@@ -45,8 +45,9 @@ func (d *document) images(n *yaml.Node, f fields, p place) {
 		}
 	}
 	for key, value := range pairs(n) {
-		lower := strings.ToLower(key.Value)
-		if key.Value != "image" && (strings.HasSuffix(lower, "image") || slices.Contains(repositoryKeys, key.Value)) && hasText(value) {
+		namesImage := strings.HasSuffix(strings.ToLower(key.Value), "image") ||
+			slices.ContainsFunc(repositoryKeys, func(name string) bool { return strings.EqualFold(name, key.Value) })
+		if key.Value != "image" && namesImage && hasText(value) {
 			if actual, _ := d.reveal(value); hasTag(actual) {
 				d.image(value)
 			}

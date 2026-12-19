@@ -267,6 +267,13 @@ photo: {imageName: A picture of a node, tag: holiday}
 	got.expectWarnings(t)
 }
 
+func TestAWholeImageUnderImageNameIsReadInAnyCase(t *testing.T) {
+	for _, key := range []string{"imageName", "ImageName", "imagename", "ImageRepository"} {
+		got := extract(t, files{"a.yaml": key + ": node:26.1.0\n"})
+		got.expect(t, "a.yaml", model.KindImage, want{"node:26.1.0", "node 26.1.0"})
+	}
+}
+
 func TestEveryNameOfAnImageRepositoryNextToAnImageTagIsRead(t *testing.T) {
 	for _, keys := range [][2]string{
 		{"imageRepository", "imageTag"}, {"image_repository", "image_tag"}, {"imageRepo", "imageTag"}, {"image_repo", "image_tag"},
