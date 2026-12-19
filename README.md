@@ -14,10 +14,12 @@ as `repository:file:line` with the owner from CODEOWNERS. It reads:
 - **Dockerfiles and Containerfiles** (`Dockerfile-dev` and similar names too): base images with `ARG` defaults,
   `COPY --from` images, runtimes installed with `apk` and `apt`.
 - **Kubernetes and Helm**: images (init containers and sidecars included), feature gates, `apiVersion`s, charts,
-  templates, values files of any name, Kustomize `images:`, the version in an eksctl `ClusterConfig`.
-- **Other YAML files**: the `image` keys, for example of docker-compose, GitLab CI and CircleCI.
+  templates, values files of any name, the version in an eksctl `ClusterConfig`, Kustomize `images:` and `helmCharts:`.
+  The charts of Argo CD Applications and ApplicationSets and of Flux HelmReleases.
+- **Other YAML files**: the `image` keys, for example of docker-compose, GitLab CI and CircleCI. In any YAML file, values
+  files included, also the pairs `repository` and `tag`, and `imageName` and `imageTag`.
 - **Terraform, OpenTofu and Terragrunt** (`*.tf`, `*.tofu`, `*.hcl`, with `*.tfvars` and `*.tfvars.json`): provider
-  constraints, EKS, RDS and Aurora versions, Lambda runtimes, ECS and Cloud Run images, feature gates in user data.
+  constraints, EKS, RDS and Aurora versions, the charts of `helm_release`, Lambda runtimes, ECS and Cloud Run images, feature gates in user data.
   Module and Terragrunt inputs with an image: `image`, `image_uri`, `*_image`, or a name and tag pair such as
   `image_name` and `image_tag`. For container definitions and user data, the files named by `file()` and `templatefile()` are read too.
 - **GitHub Actions**: `uses:`, the version inputs of the setup actions with their matrix, job and service
@@ -160,6 +162,11 @@ cannot be fetched in full. The caps are 10 MiB for a file, 256 MiB for a remote 
 Terraform code of one directory. The report is still printed, with a warning for each problem on stderr. Put files
 that need no scan in an ignore file. Finding nothing that could be scanned is an error too.
 
+Templates of Helm, Jinja, ERB and similar tools are often not valid YAML before a tool fills them in. Outside of values
+files, such a file is read line by line, which gives a note and not an incomplete scan. fleet-bom takes a YAML file for
+a template when it finds an expression or a placeholder where YAML cannot hold one. A broken YAML file that names no
+image, chart, `apiVersion` or feature gate is not parsed and gives no warning.
+
 An image name that cannot be resolved is a note, and so is a directory that looks like a repository of its own.
 Notes are counted on stderr, listed by `-o json`, and do not change the exit code.
 
@@ -260,6 +267,9 @@ a version. An image name from a values or variable file is replaced by the expre
   as every owner does, gets a leading apostrophe, because a spreadsheet could run it as a formula. Scripts should
   read `json`.
 - `sarif` has one run per repository, with paths relative to its root.
+- `github` prints every finding, but GitHub shows at most 10 error, 10 warning and 10 notice annotations for a step and
+  50 for a job ([limits](https://github.com/actions/toolkit/blob/main/docs/problem-matchers.md#limitations)). The job
+  summary of the Action has all findings.
 
 A report tells where outdated software runs. Treat it accordingly; see [SECURITY.md](SECURITY.md).
 
@@ -307,6 +317,8 @@ Not read at all:
 - Images named only in container arguments or environment variables of Kubernetes manifests.
 - Helm values that an Argo CD or Flux object holds as a string (`values: |`); an image in one is counted in a note.
   Argo CD `helm.parameters` are not read and give no note.
+- Charts of Helmfile, of the Flux `OCIRepository` that a HelmRelease names in `chartRef`, of an Argo CD source without
+  `chart` (a chart in a Git repository), and of commands such as `helm install`.
 - Runtimes installed with `dnf`, `yum`, `microdnf` or `curl`.
 - `volta` and `devEngines` in `package.json`, `require-dev` in `composer.json`, Poetry group dependencies.
 - Workflow files outside `.github/workflows` at the root of the repository.

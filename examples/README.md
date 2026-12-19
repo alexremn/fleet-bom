@@ -18,6 +18,10 @@ $ fleet-bom scan examples/fleet/* 2>/dev/null | tail -n 1
 The whole report: [human](expected/scan.txt), [JSON](expected/scan.json), [Markdown](expected/scan.md),
 [CSV](expected/scan.csv), [SARIF](expected/scan.sarif), [workflow commands](expected/scan.github.txt).
 
+The files hold what goes to stdout. The notes that the commands print on stderr, here
+`note: 1 reference could not be resolved statically (see -o json)`, are left out. The version in the JSON and SARIF
+reports is `dev`, where a release has its number.
+
 What is *not* in it matters as much: `node:26.15.1-bookworm` has the fix, `quay.io/calico/node` is not Node.js,
 PHP 8.3 is supported, and `DisableCloudProviders` was removed in Kubernetes 1.33, not 1.38.
 

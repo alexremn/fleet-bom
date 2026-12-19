@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `GHA-DEPRECATED-NODE` knows 62 more actions, such as `softprops/action-gh-release`, `github/codeql-action/*` and
+  `google-github-actions/auth`. The rule covers a list of common actions; the report and the README now say so.
+- The charts that Argo CD, Flux, Kustomize (`helmCharts`) and Terraform (`helm_release`) install are in the inventory as
+  `helm-chart`, and the images that an Argo CD source gives to Kustomize as `image`.
+- The date of the built-in rules, in `fleet-bom version` (a second line) and `catalog list` (`built_in_as_of` in JSON).
+- `fleet-bom --version`.
+
+### Changed
+
+- `PHP-8.2-EOL` is `high` for PHP 8.2 too, which was `medium`. Its text holds before and after 2026-12-31.
+
+### Fixed
+
+- A YAML file without `apiVersion` that cannot be parsed, such as a broken Compose file, makes the scan incomplete (exit
+  code 1 when nothing matches). It was called a template, and the scan exited with 0. Templates are still a note.
+- `imageName` with `imageTag` (and `image_name` with `image_tag`) in values and other YAML files is read as an image.
+- `node:krypton`, `lts/krypton` and the other codenames of Node.js stand for their major version. They were possible
+  matches of every rule about Node.js.
+- `EKS-EOL-VERSIONS` gave 1.30 and older the end date of 1.31.
+
 ## [0.1.0] - 2026-12-19
 
 First release.
