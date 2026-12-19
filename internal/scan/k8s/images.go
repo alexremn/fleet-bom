@@ -53,6 +53,9 @@ func (d *document) images(n *yaml.Node, f fields, p place) {
 	if len(p.keys) > 1 && p.key() == "[]" && p.keys[len(p.keys)-2] == "images" {
 		d.kustomizedImage(f)
 	}
+	if p.key() == "kustomize" {
+		d.argoImages(f.first("images"))
+	}
 
 	ofImage := strings.HasSuffix(strings.ToLower(p.key()), "image")
 	hasTagKey := len(f["tag"])+len(f["imageTag"])+len(f["image_tag"]) > 0
@@ -98,6 +101,31 @@ func (d *document) kustomizedImage(f fields) {
 			c.Spec = version.Unknown("newName only: the tag stays the one set where the image is used")
 		}
 		d.report(c, at, templated)
+	}
+}
+
+// argoImages reads the images of an Argo CD source: "[name=]newName[:newTag]".
+func (d *document) argoImages(images *yaml.Node) {
+	if images == nil || images.Kind != yaml.SequenceNode {
+		return
+	}
+	for _, item := range images.Content {
+		item = follow(item)
+		if !hasText(item) || !d.spend(0) {
+			continue
+		}
+		_, ref, isRenamed := strings.Cut(item.Value, "=")
+		if !isRenamed {
+			ref = item.Value
+		}
+		part := func(value string) []*yaml.Node {
+			n := *item
+			n.Value = value
+			return []*yaml.Node{&n}
+		}
+		name, tag := splitTag(ref)
+		_, digest, _ := strings.Cut(ref, "@")
+		d.kustomizedImage(fields{"newName": part(name), "newTag": part(tag), "digest": part(digest)})
 	}
 }
 

@@ -195,6 +195,8 @@ func (x *extraction) resource(block *hclsyntax.Block) {
 		if v, ok := s[definitionsKey]; ok {
 			x.containerDefinitions(v.expr, containers)
 		}
+	case "helm_release":
+		x.chart(s)
 	}
 	runsContainers := kind == "aws_ecs_task_definition" ||
 		strings.HasPrefix(kind, "google_cloud_run_") || strings.HasPrefix(kind, "kubernetes_")
@@ -306,6 +308,32 @@ func (x *extraction) database(s settings) {
 		ver, spec := versionFrom(t, version.ParseTag, references(v.expr))
 		x.addVersion(platform(ver, spec), v, t.why)
 	}
+}
+
+// chart reports what a helm_release installs. The chart can be a path or an
+// address of which the last part is the name.
+func (x *extraction) chart(s settings) {
+	chart, ok := s["chart"]
+	if !ok {
+		return
+	}
+	t := x.text(chart.expr)
+	name := path.Base(t.value)
+	if strings.Contains(name, unresolved) {
+		x.note(chart.expr.Range(), "chart not resolved statically: "+x.raw(chart.expr)+": "+t.why)
+		return
+	}
+	at, ver, spec, why := chart, "", version.Unknown("no version set (Helm takes the latest)"), ""
+	if v, ok := s["version"]; ok {
+		t := x.versionOf(v)
+		ver, spec = versionFrom(t, semver, references(v.expr))
+		at, why = v, t.why
+	}
+	c := model.New(model.KindChart, clean(name), ver, spec)
+	if t.isReferenced() {
+		c = hide(c, c.Name, x.raw(chart.expr))
+	}
+	x.addVersion(c, at, why)
 }
 
 const viaLambda = "lambda runtime"

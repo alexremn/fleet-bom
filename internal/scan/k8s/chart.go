@@ -4,6 +4,7 @@ package k8s
 
 import (
 	"path"
+	"strings"
 
 	"go.yaml.in/yaml/v3"
 
@@ -133,28 +134,61 @@ func (e *extractor) chartFile(file string) {
 		return
 	}
 	f := d.fieldsOf(root, 0)
-	d.chartComponent(f, "")
+	d.chartComponent(f.firstText("name"), f.firstText("version"), "")
 	if dependencies := f.first("dependencies"); dependencies != nil && dependencies.Kind == yaml.SequenceNode {
 		for _, dependency := range dependencies.Content {
 			f := d.fieldsOf(follow(dependency), 0)
-			d.chartComponent(f, f.text("repository"))
+			d.chartComponent(f.firstText("name"), f.firstText("version"), f.text("repository"))
 		}
 	}
 }
 
-// chartComponent reports a mapping with the name and version of a chart.
-func (d *document) chartComponent(f fields, repository string) {
-	name, ver := f.text("name"), f.text("version")
-	if name == "" {
+// installedChart reports a chart that a mapping of Argo CD, Flux or Kustomize
+// installs.
+func (d *document) installedChart(f fields, p place) {
+	parent := ""
+	if len(p.keys) > 1 {
+		parent = p.keys[len(p.keys)-2]
+	}
+	switch {
+	case f.text("chart") != "" && f.text("repoURL") != "": // a source of an Application
+		d.chartComponent(f.firstText("chart"), f.firstText("targetRevision"), f.text("repoURL"))
+	case parent == "chart" && p.key() == "spec": // of a HelmRelease
+		d.chartComponent(f.firstText("chart"), f.firstText("version"), "")
+	case parent == "helmCharts" && p.key() == "[]":
+		d.chartComponent(f.firstText("name"), f.firstText("version"), f.text("repo"))
+	}
+}
+
+// chartComponent reports a chart, at its version when it has one. The name can
+// be a path: "./charts/web", or "charts/web" in an OCI registry.
+func (d *document) chartComponent(name, ver *yaml.Node, repository string) {
+	if name == nil || len(name.Value) > maxReference {
 		return
 	}
-	line := f.scalars("name")[0]
-	if ver != "" {
-		line = f.scalars("version")[0]
+	static := substitution.ReplaceAllString(name.Value, model.Unknown)
+	base := path.Base(static)
+	if strings.Contains(base, model.Unknown) {
+		raw, _ := d.written(name)
+		d.note(d.offset(name), "chart name is not static: "+model.ClipRaw(raw))
+		return
 	}
-	c := model.New(model.KindChart, name, ver, version.ParseSpec(ver, version.Semver))
-	if repository != "" {
+	at, value := name, ""
+	if ver != nil {
+		at = ver
+		value = substitution.ReplaceAllString(ver.Value[:min(len(ver.Value), maxReference)], model.Unknown)
+	}
+	raw, templated := d.written(at)
+	spec := version.ParseSpec(value, version.Semver)
+	if strings.Contains(value, model.Unknown) {
+		value = ""
+	}
+	c := model.New(model.KindChart, base, value, spec)
+	switch {
+	case repository != "":
 		c.Raw = model.ClipRaw(repository)
+	case ver != nil:
+		c.Raw = model.ClipRaw(raw)
 	}
-	d.report(c, line, false)
+	d.report(c, at, templated)
 }

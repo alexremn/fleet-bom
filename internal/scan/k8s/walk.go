@@ -78,6 +78,7 @@ func (d *document) visitMapping(n *yaml.Node, p place) {
 	}
 	if !p.data {
 		d.images(n, f, p)
+		d.installedChart(f, p)
 	}
 	if d.gates {
 		d.gateArgumentPair(f)

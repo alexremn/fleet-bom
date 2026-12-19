@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package k8s is the extractor for Kubernetes manifests and Helm charts:
-// images, feature gates, API versions and chart dependencies.
+// images, feature gates, API versions and charts.
 package k8s
 
 import (
@@ -148,8 +148,8 @@ func mentionsKubernetes(src string) bool {
 	return strings.Contains(src, "apiVersion") || mentionsGates(src)
 }
 
-// imageKey finds a key that can name an image in any kind of YAML file.
-var imageKey = regexp.MustCompile(`(?i)(?:image[a-z_]*|repo|repository)["']?[ \t]*:`)
+// imageKey finds a key that can name an image or a chart in any kind of YAML file.
+var imageKey = regexp.MustCompile(`(?i)(?:image[a-z_]*|repo|repository|helmcharts)["']?[ \t]*:`)
 
 // mentionsAny reports whether a text can name anything we look for. Most
 // partials that are not YAML are messages and scripts.
