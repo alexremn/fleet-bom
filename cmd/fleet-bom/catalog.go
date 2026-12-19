@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	facts "github.com/alexremn/fleet-bom/catalog"
 	"github.com/alexremn/fleet-bom/internal/catalog"
 	"github.com/alexremn/fleet-bom/internal/model"
 	"github.com/alexremn/fleet-bom/internal/render"
@@ -36,7 +37,7 @@ func (c *cli) catalogListCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return render.Rules(c.stdout, output, rules)
+			return render.Rules(c.stdout, output, rules, facts.AsOf)
 		},
 	}
 	addCatalogFlag(cmd, &custom)

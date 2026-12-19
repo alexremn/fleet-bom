@@ -69,7 +69,7 @@ func TestWriteErrorIsReturned(t *testing.T) {
 			t.Errorf("%s: no error from a writer that fails", format)
 		}
 	}
-	if err := render.Rules(brokenWriter{}, "json", []*model.Rule{nodeRule}); err == nil {
+	if err := render.Rules(brokenWriter{}, "json", []*model.Rule{nodeRule}, "2026-12-19"); err == nil {
 		t.Error("Rules: no error from a writer that fails")
 	}
 }
@@ -205,7 +205,7 @@ func TestGithubCommandFollowsTheSeverity(t *testing.T) {
 func TestRuleListMatchesItsGolden(t *testing.T) {
 	for format, name := range map[string]string{"human": "rules.txt", "json": "rules.json"} {
 		var out bytes.Buffer
-		if err := render.Rules(&out, format, []*model.Rule{chartRule, eksRule, nodeRule}); err != nil {
+		if err := render.Rules(&out, format, []*model.Rule{chartRule, eksRule, nodeRule}, "2026-12-19"); err != nil {
 			t.Fatal(err)
 		}
 		checkGolden(t, name, out.String())
@@ -214,7 +214,7 @@ func TestRuleListMatchesItsGolden(t *testing.T) {
 
 func TestEmptyRuleListIsAnEmptyJSONArray(t *testing.T) {
 	var out bytes.Buffer
-	if err := render.Rules(&out, "json", nil); err != nil {
+	if err := render.Rules(&out, "json", nil, "2026-12-19"); err != nil {
 		t.Fatal(err)
 	}
 
@@ -224,7 +224,7 @@ func TestEmptyRuleListIsAnEmptyJSONArray(t *testing.T) {
 }
 
 func TestRuleListRejectsOtherFormats(t *testing.T) {
-	if err := render.Rules(&bytes.Buffer{}, "sarif", nil); err == nil {
+	if err := render.Rules(&bytes.Buffer{}, "sarif", nil, "2026-12-19"); err == nil {
 		t.Error("no error")
 	}
 }

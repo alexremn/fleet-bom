@@ -28,11 +28,13 @@ Terragrunt files, GitHub Actions workflows and runtime manifests, and reports
 every place that uses what an advisory or a query selects, with its owner.
 
 Exit codes: 0 no match, 2 matches, 1 error or incomplete scan.`,
+		Version:       version,
 		Args:          cobra.NoArgs,
 		RunE:          func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
+	root.SetVersionTemplate(versionText())
 	root.SetOut(c.stdout)
 	root.SetErr(c.stderr)
 	root.AddCommand(c.scanCommand(), c.queryCommand(), c.catalogCommand(), c.versionCommand())

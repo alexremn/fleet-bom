@@ -16,9 +16,9 @@ func TestScanExitCodes(t *testing.T) {
 	var (
 		clean      = map[string]string{".nvmrc": cleanNvmrc}
 		critical   = map[string]string{".nvmrc": criticalNvmrc}
-		medium     = map[string]string{"Dockerfile": mediumDocker}
+		medium     = map[string]string{"main.tf": mediumTerraform}
 		incomplete = map[string]string{"package.json": brokenPackage, ".nvmrc": cleanNvmrc}
-		both       = map[string]string{"package.json": brokenPackage, "Dockerfile": mediumDocker}
+		both       = map[string]string{"package.json": brokenPackage, "main.tf": mediumTerraform}
 	)
 	tests := []struct {
 		name  string
@@ -50,7 +50,7 @@ func TestScanExitCodes(t *testing.T) {
 }
 
 func TestSeverityHidesLowerFindings(t *testing.T) {
-	dir := repoDir(t, "app", map[string]string{".nvmrc": criticalNvmrc, "Dockerfile": mediumDocker})
+	dir := repoDir(t, "app", map[string]string{".nvmrc": criticalNvmrc, "main.tf": mediumTerraform})
 
 	all := decode(t, invoke(t, "scan", "-o", "json", dir))
 	some := decode(t, invoke(t, "scan", "-o", "json", "--severity", "high", dir))
@@ -62,7 +62,7 @@ func TestSeverityHidesLowerFindings(t *testing.T) {
 
 func TestOnlyEvaluatesTheNamedRules(t *testing.T) {
 	dir := repoDir(t, "app", map[string]string{
-		".nvmrc": criticalNvmrc, "Dockerfile": mediumDocker + "FROM scratch\n",
+		".nvmrc": criticalNvmrc, "Dockerfile": "FROM php:8.2.27\nFROM scratch\n",
 		"main.tf": "resource \"aws_eks_cluster\" \"x\" {\n  version = \"1.30\"\n}\n",
 	})
 
@@ -222,7 +222,7 @@ func TestDirectoriesThatWereNotScannedAsExpectedAreNotes(t *testing.T) {
 }
 
 func TestTwoRunsPrintTheSameBytes(t *testing.T) {
-	files := map[string]string{"package.json": brokenPackage, ".nvmrc": criticalNvmrc, "Dockerfile": mediumDocker}
+	files := map[string]string{"package.json": brokenPackage, ".nvmrc": criticalNvmrc, "main.tf": mediumTerraform}
 	for _, name := range []string{"a", "b", "c", "d", "e", "f", "g", "h"} {
 		files[name+"/.git/HEAD"] = "x"
 		files[name+"/.nvmrc"] = criticalNvmrc
