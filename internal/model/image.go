@@ -79,6 +79,9 @@ func NewImage(ref string) (c Component, ok bool) {
 	} else if m := variantName.FindStringSubmatch(last); m != nil {
 		c.Name = CanonicalName(m[1])
 	}
+	if line := version.ParseNodeTag(tag); c.Name == "node" && !c.Spec.Known() && line.Known() {
+		c.Spec = line
+	}
 	return c, true
 }
 

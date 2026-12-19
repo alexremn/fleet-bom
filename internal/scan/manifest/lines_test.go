@@ -14,7 +14,7 @@ func TestNodeVersionFileGivesItsFirstMeaningfulLine(t *testing.T) {
 			{"v prefix", "v26.1.0", want{version: "v26.1.0", line: 1, in: "26.1.0", out: "26.1.1"}},
 			{"major only", "26\n", want{version: "26", line: 1, in: "26.0.0 26.99.0", out: "27.0.0 25.0.0"}},
 			{"alias", "lts/*\n", want{version: "lts/*", line: 1, reason: `"lts/*" is an alias, not a pinned version`}},
-			{"named alias", "lts/Jod\n", want{version: "lts/Jod", line: 1, reason: `"lts/Jod" is an alias, not a pinned version`}},
+			{"release line", "lts/Jod\n", want{version: "lts/Jod", line: 1, in: "22.0.0 22.99.0", out: "24.0.0"}},
 			{"comment and blank lines first", "# pinned\n\n  \n26.1.0\n24.0.0\n", want{version: "26.1.0", line: 4, in: "26.1.0", out: "24.0.0"}},
 			{"trailing comment", "26.1.0 # CVE\n", want{version: "26.1.0", line: 1, in: "26.1.0", out: "26.1.1"}},
 			{"trailing whitespace", "26.1.0 \t \n", want{version: "26.1.0", line: 1, in: "26.1.0", out: "26.1.1"}},

@@ -60,11 +60,14 @@ type Spec struct {
 }
 
 // ParseSpec parses a version or range as written in a manifest ("26.1.0",
-// "26", "26.x", ">=20 <27", "^8.2", "~> 5.80", ">=3.11,<3.13", "lts/*").
+// "26", "26.x", ">=20 <27", "^8.2", "~> 5.80", ">=3.11,<3.13", "lts/*", "lts/jod").
 // It never fails: anything it cannot read becomes an unknown Spec whose
 // Reason says why.
 func ParseSpec(raw string, d Dialect) Spec {
 	text := strings.TrimSpace(raw)
+	if major, ok := nodeLine(text); ok {
+		text = major
+	}
 	switch {
 	case text == "":
 		return Unknown(reasonNone)
