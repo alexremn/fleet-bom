@@ -301,7 +301,7 @@ jobs:
           go-version: "1.26"
           check-latest: true
           cache: false
-      - uses: alexremn/fleet-bom@VERSION # a release after v0.1.0, better its full commit SHA
+      - uses: alexremn/fleet-bom@v0.2.0 # better: the full commit SHA of the release
         with:
           fail-on: critical
 ```

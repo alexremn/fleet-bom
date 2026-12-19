@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
 ### Added
 
 - `GHA-DEPRECATED-NODE` knows 62 more actions, such as `softprops/action-gh-release`, `github/codeql-action/*` and
@@ -19,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Breaking: the GitHub Action is at the root of the repository.** Change `uses: alexremn/fleet-bom/action@v0.1.0` to
-  `uses: alexremn/fleet-bom@<new version>`. Workflows pinned to v0.1.0 keep working. A Dependabot update keeps the old
+  `uses: alexremn/fleet-bom@v0.2.0`. Workflows pinned to v0.1.0 keep working. A Dependabot update keeps the old
   path and then fails, so edit the line by hand.
 - `fleet-bom version` prints a second line, the date of the built-in rules.
 - `PHP-8.2-EOL` is `high` for PHP 8.2 too, which was `medium`. Its text holds before and after 2026-12-31.
@@ -27,7 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - A user name, password or query in an address of a scanned file, such as the `repository` of a chart dependency or
-  `FROM user:password@host/node:26.1.0`, was printed in reports, notes and warnings. All outputs now leave it out.
+  `FROM user:password@host/node:26.1.0`, was printed in reports, notes and warnings. All outputs now leave it out. Text that is not a valid address can still keep
+  it, and so can a user name without `https://` before a host without a dot or port (`token@registry/node:26`) or without a
+  path (`token@charts.example.com`).
 
 ### Fixed
 
@@ -59,5 +63,6 @@ First release.
 - `--org` and `--repos`: repositories read through the GitHub API, without cloning.
 - A GitHub Action in `action/`.
 
-[Unreleased]: https://github.com/alexremn/fleet-bom/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/alexremn/fleet-bom/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/alexremn/fleet-bom/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alexremn/fleet-bom/releases/tag/v0.1.0
