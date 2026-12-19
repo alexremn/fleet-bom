@@ -31,9 +31,11 @@ func Run(repo *model.Repo, extractors []model.Extractor) ([]model.Component, []m
 			ownersOf[c.File] = list
 		}
 		c.Repo, c.Owners = repo.Name, list
+		c.Redact() // the one place that all text of files passes on its way to a report
 	}
 	for i := range warnings {
 		warnings[i].Repo = repo.Name
+		warnings[i].Redact()
 	}
 	return model.SortComponents(comps), model.SortWarnings(warnings)
 }

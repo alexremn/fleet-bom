@@ -394,3 +394,18 @@ locals { chart = "mysql" }`}
 	}
 	wantWarnings(t, f, "unresolved helm.tf:15 ~ chart not resolved statically: var.chart: var.chart has no default")
 }
+
+func TestPackagedChartOfAHelmRelease(t *testing.T) {
+	f := files{"helm.tf": `resource "helm_release" "a" {
+  chart = "https://c.example.com/redis-17.0.0.tgz"
+}
+resource "helm_release" "b" {
+  chart = "./"
+}
+resource "helm_release" "c" {
+  chart = local.chart
+}
+locals { chart = "./mysql-9.1.0.tgz" }`}
+	wantComponents(t, f, "helm.tf:2 helm-chart redis 17.0.0", "helm.tf:8 helm-chart local.chart 9.1.0")
+	wantWarnings(t, f)
+}

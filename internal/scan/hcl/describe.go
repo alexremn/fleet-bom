@@ -12,14 +12,18 @@ import (
 	"github.com/zclconf/go-cty/cty"
 
 	"github.com/alexremn/fleet-bom/internal/model"
+	"github.com/alexremn/fleet-bom/internal/redact"
 )
 
 // maxShown is the longest text of a file that reaches the output, in bytes.
 const maxShown = 200
 
+// maxRead is how much of a text is read to show it: more than any address needs.
+const maxRead = 16 << 10
+
 // clean makes text of a file fit to show: one line, no placeholder, cut.
 func clean(s string) string {
-	words := strings.Join(strings.Fields(s[:min(len(s), 4*maxShown)]), " ")
+	words := strings.Join(strings.Fields(redact.URLs(s[:min(len(s), maxRead)])), " ")
 	return model.ClipRaw(strings.ToValidUTF8(words, ""))
 }
 

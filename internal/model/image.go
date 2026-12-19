@@ -40,7 +40,7 @@ var namesakes = map[string]string{
 // NoteUnresolved warning instead).
 func NewImage(ref string) (c Component, ok bool) {
 	raw := strings.TrimSpace(ref)
-	named, digest, _ := strings.Cut(strings.TrimPrefix(raw, "docker://"), "@")
+	named, digest, _ := strings.Cut(withoutUserInfo(strings.TrimPrefix(raw, "docker://")), "@")
 	repository, tag := cutTag(named)
 	if !repositoryPattern.MatchString(repository) {
 		return Component{}, false
@@ -83,6 +83,12 @@ func NewImage(ref string) (c Component, ok bool) {
 		c.Spec = line
 	}
 	return c, true
+}
+
+// withoutUserInfo drops "user:password@", which stands before a "/", unlike a digest.
+func withoutUserInfo(ref string) string {
+	at := strings.LastIndexByte(ref[:strings.LastIndexByte(ref, '/')+1], '@')
+	return ref[at+1:]
 }
 
 // cutTag splits at the first ":" after the last "/". A valid reference has one

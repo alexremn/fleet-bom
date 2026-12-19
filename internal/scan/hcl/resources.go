@@ -318,13 +318,18 @@ func (x *extraction) chart(s settings) {
 		return
 	}
 	t := x.text(chart.expr)
-	name := path.Base(t.value)
+	name, packaged := model.ChartName(t.value)
+	if name == "" {
+		return // a directory such as "./", whose Chart.yaml has the name
+	}
 	if strings.Contains(name, unresolved) {
 		x.note(chart.expr.Range(), "chart not resolved statically: "+x.raw(chart.expr)+": "+t.why)
 		return
 	}
 	at, ver, spec, why := chart, "", version.Unknown("no version set (Helm takes the latest)"), ""
-	if v, ok := s["version"]; ok {
+	if packaged != "" {
+		ver, spec = versionFrom(partOf(t, packaged), semver, references(chart.expr))
+	} else if v, ok := s["version"]; ok {
 		t := x.versionOf(v)
 		ver, spec = versionFrom(t, semver, references(v.expr))
 		at, why = v, t.why

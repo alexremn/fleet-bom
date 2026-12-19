@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/alexremn/fleet-bom/internal/model"
+	"github.com/alexremn/fleet-bom/internal/redact"
 	"github.com/alexremn/fleet-bom/internal/shellwords"
 	"github.com/alexremn/fleet-bom/internal/version"
 )
@@ -76,7 +77,7 @@ var (
 
 // runtimePackage reads name[=version] of apk or apt as the runtime it installs.
 func runtimePackage(text string) (c model.Component, ok bool) {
-	name, pin := cutPin(text)
+	name, pin := cutPin(redact.URLs(text))
 	runtime, named := "", ""
 	switch name {
 	case "nodejs", "nodejs-current":

@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/alexremn/fleet-bom/internal/redact"
 )
 
 const (
@@ -241,6 +243,7 @@ func validIdentifiers(s string) bool {
 
 // quote is %q for messages, with a bound on the length.
 func quote(s string) string {
+	s = redact.URLs(s) // before the cut, which could leave half of a password
 	if len(s) <= maxQuoted {
 		return strconv.Quote(s)
 	}
