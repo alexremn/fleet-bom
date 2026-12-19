@@ -41,7 +41,6 @@ cp "$STUB_LOG/fleet-bom" "$2"
 type fixture struct {
 	workspace, temp, log string
 	noGo                 bool
-	isRoot               bool // run the manifest at the root of the repository
 	env                  map[string]string
 }
 
@@ -94,14 +93,9 @@ var inputExpr = regexp.MustCompile(`^\$\{\{ inputs\.([a-z-]+) \}\}$`)
 func (f *fixture) run(t *testing.T, inputs map[string]string) result {
 	t.Helper()
 	m := readManifest(t)
-	actionDir, err := filepath.Abs(".")
+	actionDir, err := filepath.Abs("..")
 	if err != nil {
 		t.Fatal(err)
-	}
-	script := m.Runs.Steps[0].Run
-	if f.isRoot {
-		actionDir = filepath.Dir(actionDir)
-		script = strings.Replace(script, "/entrypoint.sh", "/action/entrypoint.sh", 1) // the only difference, see manifest_test.go
 	}
 	outputs, summary := filepath.Join(f.log, "outputs"), filepath.Join(f.log, "summary")
 	path := toolsOnly(t)
@@ -126,7 +120,7 @@ func (f *fixture) run(t *testing.T, inputs map[string]string) result {
 		env = append(env, name+"="+value)
 	}
 
-	cmd := exec.Command("bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script)
+	cmd := exec.Command("bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", m.Runs.Steps[0].Run)
 	cmd.Dir, cmd.Env = f.workspace, env
 	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError

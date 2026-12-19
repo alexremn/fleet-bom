@@ -15,11 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `helm-chart`, and the images that an Argo CD source gives to Kustomize as `image`.
 - The date of the built-in rules in `catalog list` (`built_in_as_of` in JSON).
 - `fleet-bom --version`.
-- The GitHub Action is also at the root of the repository: `uses: alexremn/fleet-bom@<version>`. The path
-  `alexremn/fleet-bom/action` keeps working.
 
 ### Changed
 
+- **Breaking: the GitHub Action is at the root of the repository.** Change `uses: alexremn/fleet-bom/action@v0.1.0` to
+  `uses: alexremn/fleet-bom@<new version>`. Workflows pinned to v0.1.0 keep working. A Dependabot update keeps the old
+  path and then fails, so edit the line by hand.
 - `fleet-bom version` prints a second line, the date of the built-in rules.
 - `PHP-8.2-EOL` is `high` for PHP 8.2 too, which was `medium`. Its text holds before and after 2026-12-31.
 

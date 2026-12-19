@@ -179,9 +179,6 @@ func TestTheCustomRuleOfTheREADMEIsValid(t *testing.T) {
 	}
 }
 
-// usesTheAction matches the Action at the root, and at its first path.
-var usesTheAction = regexp.MustCompile(`^alexremn/fleet-bom(?:/action)?@`)
-
 // TestTheWorkflowOfTheREADMEUsesInputsThatExist compares the example with the
 // inputs that the Action declares.
 func TestTheWorkflowOfTheREADMEUsesInputsThatExist(t *testing.T) {
@@ -189,7 +186,7 @@ func TestTheWorkflowOfTheREADMEUsesInputsThatExist(t *testing.T) {
 	var action struct {
 		Inputs map[string]any `yaml:"inputs"`
 	}
-	if err := yaml.Unmarshal([]byte(readFile(t, "action/action.yml")), &action); err != nil {
+	if err := yaml.Unmarshal([]byte(readFile(t, "action.yml")), &action); err != nil {
 		t.Fatal(err)
 	}
 	found := false
@@ -207,13 +204,13 @@ func TestTheWorkflowOfTheREADMEUsesInputsThatExist(t *testing.T) {
 		}
 		for _, job := range workflow.Jobs {
 			for _, step := range job.Steps {
-				if !usesTheAction.MatchString(step.Uses) {
+				if !strings.HasPrefix(step.Uses, "alexremn/fleet-bom@") {
 					continue
 				}
 				found = true
 				for name := range step.With {
 					if _, ok := action.Inputs[name]; !ok {
-						t.Errorf("README.md uses the input %q, which action/action.yml does not declare", name)
+						t.Errorf("README.md uses the input %q, which action.yml does not declare", name)
 					}
 				}
 			}

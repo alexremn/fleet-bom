@@ -300,7 +300,7 @@ jobs:
           go-version: "1.26"
           check-latest: true
           cache: false
-      - uses: alexremn/fleet-bom/action@v0.1.0 # better: the full commit SHA of the release
+      - uses: alexremn/fleet-bom@VERSION # a release after v0.1.0, better its full commit SHA
         with:
           fail-on: critical
 ```
@@ -310,8 +310,8 @@ executable instead. It writes the report to the job summary, annotates the lines
 scan. It does not upload anything: the output `sarif-file` is the path for `github/codeql-action/upload-sarif`. All
 inputs are in [`action.yml`](action.yml).
 
-Releases after v0.1.0 have the Action at the root of the repository too: `uses: alexremn/fleet-bom@<version>`. The path
-`alexremn/fleet-bom/action` keeps working.
+In v0.1.0 the Action has another path: `uses: alexremn/fleet-bom/action@v0.1.0`. Dependabot changes the version and not
+the path, so a workflow with the old path needs an edit by hand.
 
 ## Limits
 

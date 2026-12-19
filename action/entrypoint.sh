@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Runs fleet-bom for the composite action in action.yml, which sets every
+# Runs fleet-bom for the composite action in ../action.yml, which sets every
 # FLEET_BOM_* variable. Exits with the exit code of the scan.
 #
 # Has to work with bash 3.2 (macOS runners): no mapfile, and no expansion of an
@@ -53,7 +53,7 @@ else
   # GOTOOLCHAIN: actions/setup-go and the golang images set it to "local", which
   # fails when the caller's Go is older than the one go.mod asks for.
   CGO_ENABLED=0 GOFLAGS=-mod=readonly GOWORK=off GOTOOLCHAIN=auto \
-    go build -C "$(dirname -- "$0")/.." -trimpath -o "$binary" ./cmd/fleet-bom ||
+    go build -C "$GITHUB_ACTION_PATH" -trimpath -o "$binary" ./cmd/fleet-bom ||
     fail "could not build fleet-bom, see the output of go above: $hint"
 fi
 
