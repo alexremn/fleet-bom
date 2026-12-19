@@ -1,0 +1,35 @@
+name: release-smoke
+# Uses the published Action as another repository does, at a release. Dependabot
+# moves the pin to each new release. Run it after a release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Only for the examples that are scanned.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26"
+          check-latest: true
+          cache: false
+      - id: scan
+        continue-on-error: true
+        uses: alexremn/fleet-bom/action@898cfe0f73c103ad6b8e2fd97217052a294982fb # v0.1.0
+        with:
+          paths: examples/fleet/payments-api
+          fail-on: critical
+          annotations: "false"
+      - name: check the exit code and the SARIF report
+        env:
+          EXIT_CODE: ${{ steps.scan.outputs.exit-code }}
+          SARIF_FILE: ${{ steps.scan.outputs.sarif-file }}
+        run: |
+          test "$EXIT_CODE" = 2
+          jq -e '.version == "2.1.0" and (.runs[0].results | length) > 0' "$SARIF_FILE"
