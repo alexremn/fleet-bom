@@ -46,15 +46,15 @@ if [ -n "$binary" ]; then
     fail "input 'binary' does not name an executable file: $binary"
   fi
 else
-  command -v go >/dev/null ||
-    fail "Go is not installed on this runner: run actions/setup-go before this action, or set the input 'binary' to an existing fleet-bom executable"
+  hint="run actions/setup-go before this action, or set the input 'binary' to an existing fleet-bom executable"
+  command -v go >/dev/null || fail "Go is not installed on this runner: $hint"
   binary=$work_dir/fleet-bom
   # The action's own checkout, at the ref the caller pinned; never the workspace.
   # GOTOOLCHAIN: actions/setup-go and the golang images set it to "local", which
   # fails when the caller's Go is older than the one go.mod asks for.
   CGO_ENABLED=0 GOFLAGS=-mod=readonly GOWORK=off GOTOOLCHAIN=auto \
     go build -C "$GITHUB_ACTION_PATH/.." -trimpath -o "$binary" ./cmd/fleet-bom ||
-    fail "could not build fleet-bom from the source of the action"
+    fail "could not build fleet-bom, see the output of go above: $hint"
 fi
 
 read_single sarif-file "$FLEET_BOM_SARIF_FILE"

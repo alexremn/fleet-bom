@@ -229,6 +229,11 @@ func TestFailedBuildIsAnErrorAndNotAMatch(t *testing.T) {
 	if got.code != 1 || got.outputs != "exit-code=1\n" {
 		t.Errorf("exit code = %d, outputs = %q", got.code, got.outputs)
 	}
+	for _, want := range []string{"go: the reason\n", "::error", "could not build", "actions/setup-go", "'binary'"} {
+		if !strings.Contains(got.log, want) {
+			t.Errorf("the log does not mention %s:\n%s", want, got.log)
+		}
+	}
 }
 
 func TestBinaryInputSkipsTheBuild(t *testing.T) {
@@ -262,7 +267,7 @@ func TestMissingGoNamesSetupGoAndTheBinaryInput(t *testing.T) {
 	if got.code != 1 || got.outputs != "exit-code=1\n" {
 		t.Errorf("exit code = %d, outputs = %q", got.code, got.outputs)
 	}
-	for _, want := range []string{"::error", "actions/setup-go", "'binary'"} {
+	for _, want := range []string{"::error", "not installed", "actions/setup-go", "'binary'"} {
 		if !strings.Contains(got.log, want) {
 			t.Errorf("the error does not mention %s:\n%s", want, got.log)
 		}

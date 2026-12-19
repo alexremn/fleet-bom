@@ -32,7 +32,7 @@ exit 1
 const stubGo = `#!/bin/sh
 printf '%s\0' "$@" >"$STUB_LOG/go.args"
 echo "$CGO_ENABLED $GOFLAGS $GOWORK $GOTOOLCHAIN" >"$STUB_LOG/go.env"
-[ "$STUB_GO_EXIT" = 0 ] || exit "$STUB_GO_EXIT"
+[ "$STUB_GO_EXIT" = 0 ] || { echo "go: the reason" >&2; exit "$STUB_GO_EXIT"; }
 while [ "$1" != -o ]; do shift; done
 cp "$STUB_LOG/fleet-bom" "$2"
 `
@@ -69,6 +69,23 @@ func writeExecutable(t *testing.T, path, body string) {
 	}
 }
 
+// toolsOnly returns a directory for PATH with nothing but the tools that the
+// script and the stubs use, so that a go of the machine is out of reach.
+func toolsOnly(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	for _, tool := range []string{"bash", "cp", "dirname", "mkdir", "touch"} {
+		path, err := exec.LookPath(tool)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(path, filepath.Join(dir, tool)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
 var inputExpr = regexp.MustCompile(`^\$\{\{ inputs\.([a-z-]+) \}\}$`)
 
 // run does what the runner does: it resolves the env of the step in action.yml
@@ -80,12 +97,8 @@ func (f *fixture) run(t *testing.T, inputs map[string]string) result {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bash, err := exec.LookPath("bash")
-	if err != nil {
-		t.Fatal(err)
-	}
 	outputs, summary := filepath.Join(f.log, "outputs"), filepath.Join(f.log, "summary")
-	path := "/usr/bin:/bin:" + filepath.Dir(bash)
+	path := toolsOnly(t)
 	if !f.noGo {
 		path = filepath.Join(f.log, "bin") + ":" + path
 	}
@@ -107,7 +120,7 @@ func (f *fixture) run(t *testing.T, inputs map[string]string) result {
 		env = append(env, name+"="+value)
 	}
 
-	cmd := exec.Command(bash, "--noprofile", "--norc", "-eo", "pipefail", "-c", m.Runs.Steps[0].Run)
+	cmd := exec.Command("bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", m.Runs.Steps[0].Run)
 	cmd.Dir, cmd.Env = f.workspace, env
 	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError
