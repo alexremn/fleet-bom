@@ -13,20 +13,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `google-github-actions/auth`. The rule covers a list of common actions; the report and the README now say so.
 - The charts that Argo CD, Flux, Kustomize (`helmCharts`) and Terraform (`helm_release`) install are in the inventory as
   `helm-chart`, and the images that an Argo CD source gives to Kustomize as `image`.
-- The date of the built-in rules, in `fleet-bom version` (a second line) and `catalog list` (`built_in_as_of` in JSON).
+- The date of the built-in rules in `catalog list` (`built_in_as_of` in JSON).
 - `fleet-bom --version`.
 - The GitHub Action is also at the root of the repository: `uses: alexremn/fleet-bom@<version>`. The path
   `alexremn/fleet-bom/action` keeps working.
 
 ### Changed
 
+- `fleet-bom version` prints a second line, the date of the built-in rules.
 - `PHP-8.2-EOL` is `high` for PHP 8.2 too, which was `medium`. Its text holds before and after 2026-12-31.
+
+### Security
+
+- A user name, password or query in an address of a scanned file, such as the `repository` of a chart dependency or
+  `FROM user:password@host/node:26.1.0`, was printed in reports, notes and warnings. All outputs now leave it out.
 
 ### Fixed
 
 - A YAML file without `apiVersion` that cannot be parsed, such as a broken Compose file, makes the scan incomplete (exit
-  code 1 when nothing matches). It was called a template, and the scan exited with 0. Templates are still a note.
-- `imageName` with `imageTag` (and `image_name` with `image_tag`) in values and other YAML files is read as an image.
+  code 1 when nothing matches). It was called a template, and the scan exited with 0. Templates are still a note: those
+  with `{{ }}`, `{% %}`, `<% %>`, `%{ }`, `[% %]`, `[[ ]]`, `@NAME@` or `%NAME%`. A template in another style that is not
+  valid YAML, such as `<< >>` or Velocity, now makes the scan incomplete; put it in an ignore file.
+- `imageName`, `imageRepository` and `imageRepo` with `imageTag` (and `image_name` with `image_tag`, and so on) in values
+  and other YAML files are read as an image.
 - `node:krypton`, `lts/krypton` and the other codenames of Node.js stand for their major version. They were possible
   matches of every rule about Node.js.
 - `EKS-EOL-VERSIONS` gave 1.30 and older the end date of 1.31.
