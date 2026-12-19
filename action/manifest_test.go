@@ -12,6 +12,12 @@ import (
 
 // manifest mirrors the parts of action.yml that the tests read.
 type manifest struct {
+	Name        string `yaml:"name"`
+	Description string `yaml:"description"`
+	Branding    struct {
+		Icon  string `yaml:"icon"`
+		Color string `yaml:"color"`
+	} `yaml:"branding"`
 	Inputs map[string]struct {
 		Description string `yaml:"description"`
 		Default     string `yaml:"default"`
@@ -34,18 +40,46 @@ type step struct {
 
 func readManifest(t *testing.T) manifest {
 	t.Helper()
-	raw, err := os.ReadFile("action.yml")
-	if err != nil {
-		t.Fatal(err)
-	}
 	var m manifest
-	if err := yaml.Unmarshal(raw, &m); err != nil {
+	if err := yaml.Unmarshal([]byte(readText(t, "action.yml")), &m); err != nil {
 		t.Fatal(err)
 	}
 	if m.Runs.Using != "composite" || len(m.Runs.Steps) != 1 {
 		t.Fatalf("want a composite action with one step, got %q with %d", m.Runs.Using, len(m.Runs.Steps))
 	}
 	return m
+}
+
+func readText(t *testing.T, path string) string {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(raw)
+}
+
+// The manifest at the root is the one that GitHub Marketplace lists; the one in
+// this directory keeps "uses: alexremn/fleet-bom/action@..." working.
+func TestBothManifestsDifferOnlyInThePathOfTheScript(t *testing.T) {
+	const here, root = `"$GITHUB_ACTION_PATH/entrypoint.sh"`, `"$GITHUB_ACTION_PATH/action/entrypoint.sh"`
+	text := readText(t, "action.yml")
+	if strings.Count(text, here) != 1 {
+		t.Fatalf("action/action.yml does not run %s once", here)
+	}
+	if strings.Replace(text, here, root, 1) != readText(t, "../action.yml") {
+		t.Errorf("change action.yml and action/action.yml together: they may differ only in %s and %s", root, here)
+	}
+}
+
+func TestMarketplaceAcceptsTheManifest(t *testing.T) {
+	m := readManifest(t)
+	if len(m.Description) == 0 || len(m.Description) >= 125 {
+		t.Errorf("the description has %d characters, want fewer than 125", len(m.Description))
+	}
+	if m.Name == "" || m.Branding.Icon == "" || m.Branding.Color == "" {
+		t.Errorf("name %q or branding %v is missing", m.Name, m.Branding)
+	}
 }
 
 func TestNoExpressionIsExpandedInsideRunText(t *testing.T) {

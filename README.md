@@ -298,7 +298,10 @@ jobs:
 The Action builds fleet-bom from its own source at the ref you pin, hence the Go step; `binary` names an existing
 executable instead. It writes the report to the job summary, annotates the lines, and ends with the exit code of the
 scan. It does not upload anything: the output `sarif-file` is the path for `github/codeql-action/upload-sarif`. All
-inputs are in [`action/action.yml`](action/action.yml).
+inputs are in [`action.yml`](action.yml).
+
+Releases after v0.1.0 have the Action at the root of the repository too: `uses: alexremn/fleet-bom@<version>`. The path
+`alexremn/fleet-bom/action` keeps working.
 
 ## Limits
 

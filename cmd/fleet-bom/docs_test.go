@@ -179,6 +179,9 @@ func TestTheCustomRuleOfTheREADMEIsValid(t *testing.T) {
 	}
 }
 
+// usesTheAction matches the Action at the root, and at its first path.
+var usesTheAction = regexp.MustCompile(`^alexremn/fleet-bom(?:/action)?@`)
+
 // TestTheWorkflowOfTheREADMEUsesInputsThatExist compares the example with the
 // inputs that the Action declares.
 func TestTheWorkflowOfTheREADMEUsesInputsThatExist(t *testing.T) {
@@ -204,7 +207,7 @@ func TestTheWorkflowOfTheREADMEUsesInputsThatExist(t *testing.T) {
 		}
 		for _, job := range workflow.Jobs {
 			for _, step := range job.Steps {
-				if !strings.HasPrefix(step.Uses, "alexremn/fleet-bom/action@") {
+				if !usesTheAction.MatchString(step.Uses) {
 					continue
 				}
 				found = true

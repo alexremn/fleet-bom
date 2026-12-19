@@ -86,7 +86,7 @@ jobs:
       - name: scan the example fleet
         id: fleet
         continue-on-error: true
-        uses: ./action
+        uses: ./
         with:
           paths: |
             examples/fleet/ledger-batch
