@@ -8,7 +8,32 @@ permissions:
   contents: read
 
 jobs:
+  # A release that fails half way has to be cleaned up by hand, so what can fail
+  # is checked first, with a read-only token.
+  verify:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26"
+          check-latest: true
+      - name: the tagged commit is on main and the changelog has its section
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          grep -qF "## [${GITHUB_REF_NAME#v}]" CHANGELOG.md
+      - run: go test -race ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+  tap-token:
+    if: ${{ !github.event.repository.private }}
+    uses: ./.github/workflows/tap-token.yml
+    secrets:
+      HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
   goreleaser:
+    needs: [verify, tap-token]
     # Not while the repository is private: cosign would write its name to the
     # public Rekor log, the cask in the public tap would point at downloads that
     # return 404, and build provenance is not available. After making it public,
@@ -31,13 +56,20 @@ jobs:
           check-latest: true
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      - name: release notes from the changelog
+        run: |
+          awk -v head="## [${GITHUB_REF_NAME#v}]" '
+            index($0, head) == 1 { on = 1; next }
+            on && (/^## \[/ || /^\[[^]]*\]: /) { exit }
+            on { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
       - name: goreleaser
         id: goreleaser
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
           version: v2.20.6
-          args: release --clean
+          args: release --clean --release-notes=${{ runner.temp }}/notes.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Push the generated cask to alexremn/homebrew-tap (PAT with repo scope).

@@ -2,6 +2,7 @@
 /fleet-bom
 /bin/
 /dist/
+/third_party_licenses/
 *.exe
 *.test
 

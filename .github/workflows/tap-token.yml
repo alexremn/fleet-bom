@@ -4,6 +4,10 @@ name: tap-token
 # Homebrew cask step (GoReleaser) needs it.
 on:
   workflow_dispatch:
+  workflow_call: # by release.yml
+    secrets:
+      HOMEBREW_TAP_GITHUB_TOKEN:
+        required: true
   schedule:
     - cron: "17 6 1 * *" # monthly
 

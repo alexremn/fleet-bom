@@ -5,6 +5,8 @@ project_name: fleet-bom
 before:
   hooks:
     - go mod tidy
+    # The licence texts of the linked modules, which the archives include.
+    - go run github.com/google/go-licenses/v2@v2.0.1 save ./cmd/fleet-bom --save_path third_party_licenses --force
 
 builds:
   - id: fleet-bom
@@ -27,6 +29,11 @@ builds:
 archives:
   - id: fleet-bom
     formats: [tar.gz]
+    files:
+      - LICENSE
+      - README.md
+      - CHANGELOG.md
+      - third_party_licenses/**/{LICENSE,NOTICE}*
     name_template: >-
       {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
     format_overrides:
@@ -82,12 +89,3 @@ homebrew_casks:
 release:
   draft: false
   prerelease: auto
-
-changelog:
-  use: github
-  sort: asc
-  filters:
-    exclude:
-      - "^docs:"
-      - "^test:"
-      - "^chore:"

@@ -46,6 +46,33 @@ jobs:
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           version: v2.15.0 # the same as LINT_IMAGE in the Makefile
+  # This repository read through the GitHub API, against a checkout of main.
+  remote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26"
+          check-latest: true
+      - name: a remote scan reports what a local one does
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          go build -o "$RUNNER_TEMP/fleet-bom" ./cmd/fleet-bom
+          for q in go 'actions/*'; do
+            for from in local remote; do
+              target=(.); [ "$from" = local ] || target=(--repos "$GITHUB_REPOSITORY")
+              code=0
+              "$RUNNER_TEMP/fleet-bom" query "$q" -o csv "${target[@]}" > all.csv || code=$?
+              test "$code" = 2
+              cut -d, -f6- all.csv > "$RUNNER_TEMP/$from.csv" # without the repository name, which differs
+            done
+            wc -l "$RUNNER_TEMP/remote.csv"
+            diff "$RUNNER_TEMP/local.csv" "$RUNNER_TEMP/remote.csv"
+          done
   action:
     runs-on: ubuntu-latest
     steps:
