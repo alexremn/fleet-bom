@@ -102,10 +102,15 @@ func (e *extractor) yamlFile(file string) {
 
 // templateMark finds what YAML cannot hold at that place, so the file becomes
 // YAML only when a tool has filled it in: a value or line that begins with "{{"
-// (Go templates, Jinja, Mustache), statements of Jinja, ERB and templatefile(),
-// a block that templatefile() inserts, and the placeholders @NAME@ and %NAME%.
-// Elsewhere "{{" is data, such as the format of "docker inspect".
+// (Go templates, Jinja, Mustache) or has it after a closed string, list or
+// mapping, statements of Jinja, ERB and templatefile(), a block that
+// templatefile() inserts, the placeholders @NAME@ and %NAME%, and lines of
+// [% statement %]. A line of [[ statement ]] could be YAML or bash, so it has to
+// begin with a word of Go templates. Elsewhere "{{" is data, such as the format
+// of "docker inspect".
 var templateMark = regexp.MustCompile(`(?m)(?:^|[:-][ \t]|[\[{,])[ \t]*{{|{%|<%|%{~?[ \t]*(?:if|else|endif|for|endfor)\b|` +
+	`^[ \t]*(?:-[ \t]+)*(?:[\w."'/-]+:[ \t]+)?(?:"[^"\n]*"|'[^'\n]*'|[\[{](?:[^"'\n]|"[^"\n]*"|'[^'\n]*')*[\]}])[ \t]*{{|` +
+	`^[ \t]*(?:\[%.*%\]|\[\[-?[ \t]*(?:if|else|end|range|with|define|block|template)\b.*\]\])[ \t\r]*$|` +
 	`^[ \t]*(?:{#|\${[^}\n]*}[ \t\r]*$)|(?:^|[:-][ \t])[ \t]*(?:@[\w.-]+@|%[\w.-]+%)`)
 
 // isYAML reports whether every document of a file is valid YAML.
