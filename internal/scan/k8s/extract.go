@@ -149,7 +149,7 @@ func mentionsKubernetes(src string) bool {
 }
 
 // imageKey finds a key that can name an image in any kind of YAML file.
-var imageKey = regexp.MustCompile(`(?i)(?:image[a-z]*|repo|repository)["']?[ \t]*:`)
+var imageKey = regexp.MustCompile(`(?i)(?:image[a-z_]*|repo|repository)["']?[ \t]*:`)
 
 // mentionsAny reports whether a text can name anything we look for. Most
 // partials that are not YAML are messages and scripts.
