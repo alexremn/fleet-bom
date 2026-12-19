@@ -3,6 +3,7 @@
 package k8s_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/alexremn/fleet-bom/internal/model"
@@ -67,10 +68,56 @@ func TestYAMLWithoutKubernetesOrImagesIsNotRead(t *testing.T) {
 	}
 }
 
-func TestForeignYAMLThatDoesNotParseIsANoteAndReadLineByLine(t *testing.T) {
+func TestBrokenYAMLOfAnyToolMakesTheScanIncompleteAndIsReadLineByLine(t *testing.T) {
 	got := extract(t, files{"site.yaml": "web:\n  image: node:26.1.0\n   oops: [\n---\nnothing here: [\n"})
 	got.expect(t, "site.yaml", model.KindImage, want{"node", "node 26.1.0"})
-	got.expectWarnings(t, "template-fallback site.yaml:")
+	got.expectWarnings(t, "parse-error site.yaml:3 invalid YAML, read line by line: ", "parse-error site.yaml:5 invalid YAML, ")
+
+	for name, content := range (files{
+		"a value on the next line":        "services:\n  web:\n    image:\n      node:26.1.0\n   ports: [a\n",
+		"a format string is no template":  "check:\n  image: docker:28\n  script:\n    - docker inspect -f '{{.State.Status}}' web\n   - echo\n",
+		"shell expansions":                "check:\n  image: docker:28\n  script:\n    - echo ${#a[@]} ${a%%.*} %{http_code}\n   - echo\n",
+		"an expression of Azure DevOps":   "container:\n  image: ${{ parameters.image }}\n   oops: [\n",
+		"an annotation is no placeholder": "image: node:26.1.0\nowner: me@example.com, you@example.com\n oops: [\n",
+	}) {
+		got := extract(t, files{"ci.yml": content})
+		if !slices.ContainsFunc(got.warnings, model.Warning.Incomplete) {
+			t.Errorf("%s: got %+v", name, got.warnings)
+		}
+	}
+}
+
+func TestYAMLWhoseDataLooksLikeATemplateIsComplete(t *testing.T) {
+	got := extract(t, files{"ci.yml": "check:\n  image: docker:28\n  script:\n    - docker ps --format x{{\"\\n  a\\n\"}}\n"})
+	got.expect(t, "ci.yml", model.KindImage, want{"docker:28", "docker 28"})
+	if slices.ContainsFunc(got.warnings, model.Warning.Incomplete) {
+		t.Errorf("got %+v", got.warnings)
+	}
+}
+
+func TestTemplateThatIsNotYAMLIsANoteAndReadLineByLine(t *testing.T) {
+	for name, content := range (files{
+		"Go template":          "{{- if .web }}\nweb:\n  image: node:26.1.0\n{{- else }}\n web: [\n{{- end }}\n",
+		"Go template, value":   "web:\n  image: node:26.1.0\n  namespace: {{ .ns }}\nx not found in {{ .ns }}\n",
+		"Jinja":                "{% if web %}\nweb:\n  image: node:26.1.0\n{% endif %}\n",
+		"Jinja in a list":      "web:\n  image: node:26.1.0\n  ports:\n  {%- for p in ports %}\n  - {{ p }}\n  {%- endfor %}\n",
+		"Jinja expression":     "web:\n  image: node:26.1.0\n  name: {{ names['web'] }}\n",
+		"Jinja comment":        "{# the web #}\nweb:\n  image: node:26.1.0\n",
+		"ERB":                  "web:\n  image: node:26.1.0\n<% if db %>\ndb: {}\n<% end %>\n",
+		"templatefile()":       "web:\n  image: node:26.1.0\n%{ if db ~}\ndb: {}\n%{ endif ~}\n",
+		"templatefile() block": "web:\n  image: node:26.1.0\n${indent(2, db)}\n",
+		"placeholders with @":  "web:\n  image: node:26.1.0\n  name: @NAME@\n",
+		"placeholders with %":  "web:\n  image: node:26.1.0\n  name: %NAME%\n",
+		"manifest with Jinja":  "apiVersion: v1\nkind: Pod\n{% if web %}\nspec: {containers: [{image: 'node:26.1.0'}]}\n{% endif %}\n",
+	}) {
+		got := extract(t, files{"web.yaml": content})
+		if c := got.only(t, model.KindImage); c.Name != "node" || c.Version != "26.1.0" {
+			t.Errorf("%s: got %+v", name, c)
+		}
+		if len(got.warnings) != 1 || got.warnings[0].Code != model.NoteFallback {
+			t.Errorf("%s: got %+v", name, got.warnings)
+		}
+	}
 }
 
 func TestValuesThatAreNotImageReferencesGiveNothing(t *testing.T) {
