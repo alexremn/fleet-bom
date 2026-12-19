@@ -321,7 +321,7 @@ func TestUnreadableDeclarationIsUnknownWithAReason(t *testing.T) {
 		"99999999999999999999": odd("99999999999999999999"),
 	}
 	for _, a := range []string{"latest", "stable", "oldstable", "current", "node", "system", "nightly", "highest",
-		"lowest", "lts", "lts/*", "lts/iron", "lts/-1", "LTS/*", "Latest"} {
+		"lowest", "lts", "lts/*", "lts/unobtainium", "lts/-1", "LTS/*", "Latest"} {
 		rows[a] = alias(a)
 	}
 	for raw, want := range rows {
@@ -329,6 +329,18 @@ func TestUnreadableDeclarationIsUnknownWithAReason(t *testing.T) {
 		if s.Known() || s.Exact() || s.Reason() != want {
 			t.Errorf("ParseSpec(%q): known=%v reason=%q, want %q", raw, s.Known(), s.Reason(), want)
 		}
+	}
+}
+
+func TestCodenameOfANodeLineIsItsMajorVersion(t *testing.T) {
+	for raw, major := range map[string]string{"lts/krypton": "24", "lts/Jod": "22", "lts/iron": "20", "lts/lithium": "26"} {
+		assertResolves(t, version.ParseSpec(raw, version.Semver), major+".0.0 "+major+".99.0", major+".0.0-0")
+	}
+	for raw, major := range map[string]string{"krypton": "24", "krypton-alpine3.25": "24", "lts-krypton": "24", "26-slim": "26"} {
+		assertResolves(t, version.ParseNodeTag(raw), major+".0.0 "+major+".99.0", "25.0.0")
+	}
+	if version.ParseNodeTag("alpine").Known() || version.ParseTag("krypton").Known() {
+		t.Error("a variant, and the tag of another image, name no version")
 	}
 }
 
