@@ -28,10 +28,10 @@ K8S-1.38-REMOVED-GATES	confirmed	high	platform-infra	k8s/kubeadm/cluster.yaml	Jo
 EKS-EOL-VERSIONS	confirmed	high	platform-infra	terraform/eks/main.tf	var.cluster_version
 EKS-EOL-VERSIONS	confirmed	medium	platform-infra	terraform/eks/main.tf	"1.33"
 EKS-EOL-VERSIONS	confirmed	medium	platform-infra	live/prod/eks/terragrunt.hcl	"1.32"
-PHP-8.2-EOL	confirmed	medium	web-frontend	docker/Dockerfile	FROM php:8.2-fpm-alpine
-PHP-8.2-EOL	possible	medium	web-frontend	composer.json	"php": "^8.2"
-PHP-8.2-EOL	confirmed	medium	web-frontend	composer.json	"php": "8.2.27"
-PHP-8.2-EOL	confirmed	medium	web-frontend	.tool-versions	php 8.2.27
+PHP-8.2-EOL	confirmed	high	web-frontend	docker/Dockerfile	FROM php:8.2-fpm-alpine
+PHP-8.2-EOL	possible	high	web-frontend	composer.json	"php": "^8.2"
+PHP-8.2-EOL	confirmed	high	web-frontend	composer.json	"php": "8.2.27"
+PHP-8.2-EOL	confirmed	high	web-frontend	.tool-versions	php 8.2.27
 PHP-8.2-EOL	confirmed	high	web-frontend	.github/workflows/test.yml	"8.1"
-PHP-8.2-EOL	confirmed	medium	web-frontend	.github/workflows/test.yml	"8.2"
+PHP-8.2-EOL	confirmed	high	web-frontend	.github/workflows/test.yml	"8.2"
 PHP-8.2-EOL	confirmed	high	web-frontend	docs/examples/Dockerfile	FROM php:8.1-apache

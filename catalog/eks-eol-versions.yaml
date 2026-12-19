@@ -9,8 +9,8 @@ rules:
         names: [eks]
         version: "<1.32"
         note: >-
-          Out of support: extended support for 1.31 ended on 2026-11-26. AWS upgrades such control planes
-          automatically.
+          Out of support: extended support ended on 2026-11-26 for 1.31, and earlier for older versions. AWS
+          upgrades such control planes automatically.
       - kind: platform
         names: [eks]
         version: ">=1.32 <1.35"

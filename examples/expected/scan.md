@@ -1,6 +1,6 @@
 # fleet-bom scan
 
-36 findings (30 confirmed, 6 possible) in 4 repositories: 13 critical, 16 high, 7 medium, 0 low
+36 findings (30 confirmed, 6 possible) in 4 repositories: 13 critical, 21 high, 2 medium, 0 low
 
 ## CRITICAL: NODE-26-JSON-PARSE: Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)
 
@@ -33,7 +33,7 @@ References:
 
 | Match | Location | Component | Version | Owners | Notes |
 |---|---|---|---|---|---|
-| confirmed | `platform-infra:terraform/eks/main.tf:5` | platform `eks` | `1.31` | `@acme/platform` | `var.cluster_version`; Out of support: extended support for 1.31 ended on 2026-11-26. AWS upgrades such control planes automatically. |
+| confirmed | `platform-infra:terraform/eks/main.tf:5` | platform `eks` | `1.31` | `@acme/platform` | `var.cluster_version`; Out of support: extended support ended on 2026-11-26 for 1.31, and earlier for older versions. AWS upgrades such control planes automatically. |
 
 References:
 
@@ -74,13 +74,18 @@ References:
 
 - <https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md>
 
-## HIGH: PHP-8.2-EOL: PHP 8.2 reaches end of life on 2026-12-31
+## HIGH: PHP-8.2-EOL: PHP 8.2 and older get no security fixes after 2026-12-31
 
 > Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).
 
 | Match | Location | Component | Version | Owners | Notes |
 |---|---|---|---|---|---|
 | confirmed | `web-frontend:.github/workflows/test.yml:17` | runtime `php` | `8.1` | `@acme/web` | `matrix.php`; Already end of life, no security fixes (8.1 ended on 2025-12-31). |
+| confirmed | `web-frontend:.github/workflows/test.yml:17` | runtime `php` | `8.2` | `@acme/web` | `matrix.php`; No security fixes after 2026-12-31. |
+| confirmed | `web-frontend:.tool-versions:1` | runtime `php` | `8.2.27` | `@acme/web` | No security fixes after 2026-12-31. |
+| possible | `web-frontend:composer.json:7` | runtime `php` | `^8.2` | `@acme/web-leads` | No security fixes after 2026-12-31.; `"^8.2" can resolve to versions inside and outside the selected range` |
+| confirmed | `web-frontend:composer.json:32` | runtime `php` | `8.2.27` | `@acme/web-leads` | `config.platform`; No security fixes after 2026-12-31. |
+| confirmed | `web-frontend:docker/Dockerfile:9` | image `php` | `8.2-fpm-alpine` | `@acme/platform` | No security fixes after 2026-12-31. |
 | confirmed | `web-frontend:docs/examples/Dockerfile:2` | image `php` | `8.1-apache` | - | Already end of life, no security fixes (8.1 ended on 2025-12-31). |
 
 References:
@@ -99,22 +104,6 @@ References:
 References:
 
 - <https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html>
-
-## MEDIUM: PHP-8.2-EOL: PHP 8.2 reaches end of life on 2026-12-31
-
-> Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).
-
-| Match | Location | Component | Version | Owners | Notes |
-|---|---|---|---|---|---|
-| confirmed | `web-frontend:.github/workflows/test.yml:17` | runtime `php` | `8.2` | `@acme/web` | `matrix.php`; Security support ends on 2026-12-31. |
-| confirmed | `web-frontend:.tool-versions:1` | runtime `php` | `8.2.27` | `@acme/web` | Security support ends on 2026-12-31. |
-| possible | `web-frontend:composer.json:7` | runtime `php` | `^8.2` | `@acme/web-leads` | Security support ends on 2026-12-31.; `"^8.2" can resolve to versions inside and outside the selected range` |
-| confirmed | `web-frontend:composer.json:32` | runtime `php` | `8.2.27` | `@acme/web-leads` | `config.platform`; Security support ends on 2026-12-31. |
-| confirmed | `web-frontend:docker/Dockerfile:9` | image `php` | `8.2-fpm-alpine` | `@acme/platform` | Security support ends on 2026-12-31. |
-
-References:
-
-- <https://www.php.net/supported-versions.php>
 
 ## Notes
 
