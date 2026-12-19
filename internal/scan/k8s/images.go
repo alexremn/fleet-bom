@@ -26,11 +26,12 @@ const (
 //	{registry, repository, tag, digest}         {registry, image, tag, digest}
 //	image: {name, tag}                          image: {reference}
 //	{repo, tag}                                 images: [{name, newName, newTag, digest}]
+//	{imageName, imageTag}                       {image_name, image_tag}
 //	{tag} in a values file that overrides another one
 func (d *document) images(n *yaml.Node, f fields, p place) {
 	repositories := f.scalars("repository")
 	names := f.scalars("image")
-	tags := append(f.scalars("tag"), f.scalars("imageTag")...)
+	tags := slices.Concat(f.scalars("tag"), f.scalars("imageTag"), f.scalars("image_tag"))
 
 	var untagged []*yaml.Node // images whose tag is a key of its own
 	for _, name := range names {
@@ -42,7 +43,7 @@ func (d *document) images(n *yaml.Node, f fields, p place) {
 	}
 	for key, value := range pairs(n) {
 		lower := strings.ToLower(key.Value)
-		if key.Value != "image" && (strings.HasSuffix(lower, "image") || lower == "imagename") && hasText(value) {
+		if key.Value != "image" && (strings.HasSuffix(lower, "image") || lower == "imagename" || lower == "image_name") && hasText(value) {
 			if actual, _ := d.reveal(value); hasTag(actual) {
 				d.image(value)
 			}
@@ -54,9 +55,11 @@ func (d *document) images(n *yaml.Node, f fields, p place) {
 	}
 
 	ofImage := strings.HasSuffix(strings.ToLower(p.key()), "image")
-	hasTagKey := len(f["tag"])+len(f["imageTag"]) > 0
+	hasTagKey := len(f["tag"])+len(f["imageTag"])+len(f["image_tag"]) > 0
 	if hasTagKey {
-		repositories = append(repositories, f.scalars("repo")...)
+		repositories = slices.Concat(repositories, f.scalars("repo"), slices.DeleteFunc(
+			slices.Concat(f.scalars("imageName"), f.scalars("image_name")),
+			func(name *yaml.Node) bool { return hasTag(name.Value) })) // a whole reference was read above
 	}
 	if ofImage && len(repositories)+len(names) == 0 {
 		repositories = append(f.scalars("name"), f.scalars("reference")...)
@@ -138,7 +141,7 @@ func (d *document) composedImages(f fields, repositories, tags []*yaml.Node) {
 			continue
 		}
 		if tag == nil && parts.digest == "" && !hasTag(parts.repository) {
-			c = d.withoutTag(c, f.hasEmpty("tag") || f.hasEmpty("imageTag"))
+			c = d.withoutTag(c, f.hasEmpty("tag") || f.hasEmpty("imageTag") || f.hasEmpty("image_tag"))
 		}
 		d.report(c, at, templated)
 	}
@@ -178,7 +181,7 @@ func (d *document) overriddenTag(f fields, tags []*yaml.Node, p place, ofImage b
 		return
 	}
 	base := d.overridden(p)
-	repository := base.part(p, "repository", "repo", "image")
+	repository := base.part(p, "repository", "repo", "image", "imageName", "image_name")
 	if hasTag(repository.actual) {
 		return // a complete reference does not take a tag from elsewhere
 	}

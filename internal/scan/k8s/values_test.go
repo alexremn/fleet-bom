@@ -243,3 +243,26 @@ func TestBrokenValuesFileWithBracesIsAParseError(t *testing.T) {
 	})
 	got.expectWarnings(t, "parse-error c/Chart.yaml:", "parse-error c/values.yaml:")
 }
+
+func TestImageNameNextToATagIsAnImage(t *testing.T) {
+	got := extract(t, files{
+		"c/Chart.yaml": "name: web\n",
+		"c/values.yaml": `web:
+  imageName: node
+  imageTag: 26.3.0
+job: {imageName: ghcr.io/acme/php, tag: "8.2"}
+old: {image_name: ruby, image_tag: 3.1.0}
+whole: {imageName: "redis:7.2", imageTag: 6.0.1}
+empty: {imageName: python, imageTag: ""}
+hero: {imageName: hero}
+photo: {imageName: A picture of a node, tag: holiday}
+`,
+		"c/values-prod.yaml":   "web:\n  imageTag: 26.1.0\n",
+		"c/templates/pod.yaml": "image: \"{{ .Values.web.imageName }}:{{ .Values.web.imageTag }}\"\n",
+	})
+	got.expect(t, "c/values.yaml", model.KindImage, want{"imageTag: 26.3.0", "node 26.3.0"}, want{"php", "php 8.2"},
+		want{"ruby", "ruby 3.1.0"}, want{"redis", "redis 7.2"}, want{"python", "python ?"})
+	got.expect(t, "c/values-prod.yaml", model.KindImage, want{"26.1.0", "node 26.1.0"})
+	got.expect(t, "c/templates/pod.yaml", model.KindImage)
+	got.expectWarnings(t)
+}
