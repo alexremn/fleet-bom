@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"path"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -54,7 +55,7 @@ type input struct {
 	chart      *chart // the nearest chart above the file, or nil
 	isValues   bool
 	isStrict   bool // it must be YAML: the scan is incomplete when it is not
-	hasActions bool // it contains "{{"
+	isRendered bool // its template actions were removed
 	budget     *budget
 }
 
@@ -82,11 +83,14 @@ func (e *extractor) yamlFile(file string) {
 	default:
 		in.source = model.SourceYAML
 	}
-	in.hasActions = strings.Contains(src, "{{")
-	in.isStrict = in.isValues || hasManifest && !in.hasActions && !isPartial
+	hasActions := strings.Contains(src, "{{")
+	isTemplate := isPartial || in.chart != nil && hasActions || templateMark.MatchString(src)
+	in.isStrict = in.isValues || !isTemplate
 	in.budget = newBudget(0)
-	if !in.isValues && in.hasActions {
+	if !in.isValues && hasActions {
 		if texts, ok := e.render(in, src); ok {
+			in.isRendered = true
+			in.isStrict = !isTemplate && !isYAML(src) // else it is only broken without its actions
 			for _, t := range texts {
 				e.scan(in, t)
 			}
@@ -94,6 +98,22 @@ func (e *extractor) yamlFile(file string) {
 		}
 	}
 	e.scan(in, plainText(src))
+}
+
+// templateMark finds what YAML cannot hold at that place, so the file becomes
+// YAML only when a tool has filled it in: a value or line that begins with "{{"
+// (Go templates, Jinja, Mustache), statements of Jinja, ERB and templatefile(),
+// a block that templatefile() inserts, and the placeholders @NAME@ and %NAME%.
+// Elsewhere "{{" is data, such as the format of "docker inspect".
+var templateMark = regexp.MustCompile(`(?m)(?:^|[:-][ \t]|[\[{,])[ \t]*{{|{%|<%|%{~?[ \t]*(?:if|else|endif|for|endfor)\b|` +
+	`^[ \t]*(?:{#|\${[^}\n]*}[ \t\r]*$)|(?:^|[:-][ \t])[ \t]*(?:@[\w.-]+@|%[\w.-]+%)`)
+
+// isYAML reports whether every document of a file is valid YAML.
+func isYAML(src string) bool {
+	return !slices.ContainsFunc(plainText(src).chunks(), func(c chunk) bool {
+		_, err := parseYAML(c.yaml)
+		return err != nil
+	})
 }
 
 func (e *extractor) read(file string) (src string, ok bool) {

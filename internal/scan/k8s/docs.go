@@ -39,10 +39,10 @@ func (e *extractor) document(in *input, t *text, c chunk) *document {
 func (e *extractor) scan(in *input, t *text) {
 	in.budget.limit += len(t.yaml)
 	hasGates := mentionsGates(t.yaml)
-	code, prefix := model.NoteFallback, "document is read line by line: "
+	code, prefix := model.NoteFallback, "template is read line by line: "
 	if in.isStrict {
-		code = model.WarnParse
-	} else if in.hasActions {
+		code, prefix = model.WarnParse, "invalid YAML, read line by line: "
+	} else if in.isRendered {
 		prefix = "document is not valid YAML once its template actions are removed, read line by line: "
 	}
 	for _, c := range t.chunks() {
