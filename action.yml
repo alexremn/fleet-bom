@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# In the repository twice: at the root, where GitHub Marketplace looks for it, and in action/, the path of v0.1.0.
-# A test keeps the two files equal, except for the path of the script.
+# At the root, where GitHub Marketplace looks for it; the script and its tests are in action/.
 name: fleet-bom
 description: Find affected runtimes, deprecated cloud versions and removed Kubernetes feature gates, with file, line and owner.
 author: alexremn

@@ -4,6 +4,7 @@ package action_test
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -41,7 +42,7 @@ type step struct {
 func readManifest(t *testing.T) manifest {
 	t.Helper()
 	var m manifest
-	if err := yaml.Unmarshal([]byte(readText(t, "action.yml")), &m); err != nil {
+	if err := yaml.Unmarshal([]byte(readText(t, "../action.yml")), &m); err != nil {
 		t.Fatal(err)
 	}
 	if m.Runs.Using != "composite" || len(m.Runs.Steps) != 1 {
@@ -59,16 +60,11 @@ func readText(t *testing.T, path string) string {
 	return string(raw)
 }
 
-// The manifest at the root is the one that GitHub Marketplace lists; the one in
-// this directory keeps "uses: alexremn/fleet-bom/action@..." working.
-func TestBothManifestsDifferOnlyInThePathOfTheScript(t *testing.T) {
-	const here, root = `"$GITHUB_ACTION_PATH/entrypoint.sh"`, `"$GITHUB_ACTION_PATH/action/entrypoint.sh"`
-	text := readText(t, "action.yml")
-	if strings.Count(text, here) != 1 {
-		t.Fatalf("action/action.yml does not run %s once", here)
-	}
-	if strings.Replace(text, here, root, 1) != readText(t, "../action.yml") {
-		t.Errorf("change action.yml and action/action.yml together: they may differ only in %s and %s", root, here)
+// GitHub Marketplace lists an Action only when the repository has one manifest,
+// at the root.
+func TestTheOnlyManifestIsAtTheRoot(t *testing.T) {
+	if found, err := filepath.Glob("action.y*ml"); err != nil || len(found) != 0 {
+		t.Errorf("%v next to the one at the root, err = %v", found, err)
 	}
 }
 

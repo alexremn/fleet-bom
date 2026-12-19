@@ -205,23 +205,20 @@ func TestSecondLineInASingleValueIsAnError(t *testing.T) {
 }
 
 func TestBinaryIsBuiltFromTheSourceOfTheAction(t *testing.T) {
-	actionDir, err := filepath.Abs(".")
+	root, err := filepath.Abs("..")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, isRoot := range []bool{false, true} {
-		f := newFixture(t)
-		f.isRoot = isRoot
+	f := newFixture(t)
 
-		if got := f.run(t, nil); got.code != 0 {
-			t.Errorf("root %v: exit code = %d\n%s", isRoot, got.code, got.log)
-		}
+	if got := f.run(t, nil); got.code != 0 {
+		t.Errorf("exit code = %d\n%s", got.code, got.log)
+	}
 
-		wantArgs(t, f.args(t, "go.args"), "build", "-C", actionDir+"/..", "-trimpath",
-			"-o", filepath.Join(f.temp, "fleet-bom", "fleet-bom"), "./cmd/fleet-bom")
-		if got := readIfPresent(t, filepath.Join(f.log, "go.env")); got != "0 -mod=readonly off auto\n" {
-			t.Errorf("build environment = %q", got)
-		}
+	wantArgs(t, f.args(t, "go.args"), "build", "-C", root, "-trimpath",
+		"-o", filepath.Join(f.temp, "fleet-bom", "fleet-bom"), "./cmd/fleet-bom")
+	if got := readIfPresent(t, filepath.Join(f.log, "go.env")); got != "0 -mod=readonly off auto\n" {
+		t.Errorf("build environment = %q", got)
 	}
 }
 
