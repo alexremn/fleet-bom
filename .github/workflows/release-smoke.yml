@@ -21,7 +21,7 @@ jobs:
           cache: false
       - id: scan
         continue-on-error: true
-        uses: alexremn/fleet-bom/action@898cfe0f73c103ad6b8e2fd97217052a294982fb # v0.1.0
+        uses: alexremn/fleet-bom@688a0b1f07fb8da8fed6756e4bdc78a7ff803718 # v0.2.0
         with:
           paths: examples/fleet/payments-api
           fail-on: critical
