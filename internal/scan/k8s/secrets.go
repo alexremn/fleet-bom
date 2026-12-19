@@ -18,17 +18,26 @@ import (
 // only when it cannot be a secret; otherwise it stays unresolved, and no
 // component, reason or message can repeat it.
 
+const (
+	imageWord = `[a-z]{0,24}\d{0,12}[a-z]{0,24}`
+	imagePath = imageWord + `(?:[._-]+` + imageWord + `)*`
+)
+
 var (
 	// plainVersion is stricter than a tag: "9-x8Kf2" is a tag, or a token.
 	plainVersion = regexp.MustCompile(`^v?\d+(?:\.\d+){0,3}(?:[-_+.](?:[a-z]{1,15}[\d.]{0,6}|\d{1,4}(?:\.\d{1,4}){0,3}))*$`)
-	apiVersion   = regexp.MustCompile(`^(?:[a-z0-9.-]+/)?v\d+(?:(?:alpha|beta)\d+)?$`)
+	apiVersion   = regexp.MustCompile(`^(?:(?:apps|batch|policy|autoscaling|extensions|[a-z0-9.-]+\.k8s\.io)/)?v\d+(?:(?:alpha|beta)\d+)?$`)
+	customAPI    = regexp.MustCompile(`^[a-z0-9-]+(?:\.[a-z0-9-]+)+/v\d+(?:(?:alpha|beta)\d+)?$`)
 	gateList     = regexp.MustCompile(`^(?:[A-Z][A-Za-z0-9]{0,40}[a-z][A-Za-z0-9]{0,40}=(?:true|false)(?:,\s*|$))+$`)
-	// referenceKey and nameKey are keys whose values are reported anyway when
-	// the values file itself is scanned.
-	referenceKey = regexp.MustCompile(`(?i)(?:image|imagename|repository|repo|registry|hub)$`)
-	nameKey      = regexp.MustCompile(`(?i)image\.(?:name|path|reference)$`)
-	kindKey      = regexp.MustCompile(`(?i)kind$`)
-	kindName     = regexp.MustCompile(`^(?:[A-Z][a-z]+)+$`)
+	// imageKeys say that the value is an image. One that ends in such a word,
+	// as "sidecarImage" does and "github" does not, can still be about another
+	// thing: "signingKeyForImage".
+	imageKeys     = regexp.MustCompile(`^(?:image|repository|repo|registry)$`)
+	imageKeysLike = regexp.MustCompile(`[a-z0-9](?:Image|Repository|Repo|Registry)$`)
+	// imageForm has words like "nodejs22" and not like "x8kf2q".
+	imageForm = regexp.MustCompile(`^(?:docker://)?` + imagePath + `(?::\d{1,5})?(?:/` + imagePath + `)*(?::([A-Za-z0-9_.-]+))?(?:@sha256:[0-9a-f]{64})?$`)
+	kindKey   = regexp.MustCompile(`^(?:kind|.*[a-z0-9]Kind)$`)
+	kindName  = regexp.MustCompile(`^(?:[A-Z][a-z]+)+$`)
 )
 
 // publicWords are tags and settings that say nothing about a secret.
@@ -42,25 +51,33 @@ func (v *valuesFile) shows(keys []string, text string) bool {
 	path := strings.Join(keys, ".")
 	isShown, seen := v.shown[path]
 	if !seen {
-		isShown = isPublic(path, text)
+		isShown = isPublic(keys[len(keys)-1], text)
 		v.shown[path] = isShown
 	}
 	return isShown
 }
 
-func isPublic(path, text string) bool {
+// isPublic reports whether the value of a key may be shown. The form of the
+// value decides; the key only says which forms are plausible.
+func isPublic(key, text string) bool {
 	switch {
 	case text == "" || publicWords[text] || isVersion(text) || apiVersion.MatchString(text) || gateList.MatchString(text):
 		return true
-	case referenceKey.MatchString(path) || nameKey.MatchString(path):
-		return true
-	case kindKey.MatchString(path):
+	case key == "apiVersion":
+		return customAPI.MatchString(text)
+	case kindKey.MatchString(key):
 		return kindName.MatchString(text)
+	case imageKeys.MatchString(key):
+		return isImage(text)
+	case imageKeysLike.MatchString(key):
+		return isImage(text) && strings.ContainsAny(text, "/.:") // a lone word can be anything
 	}
-	// A whole image under a key of any name, when it is one that rules are about.
-	_, tag, hasTag := strings.Cut(text[strings.LastIndex(text, "/")+1:], ":")
-	c, ok := model.NewImage(text)
-	return ok && languageRuntimes[c.Name] && !strings.Contains(text, "@") && (!hasTag || publicWords[tag] || isVersion(tag))
+	return false
+}
+
+func isImage(text string) bool {
+	form := imageForm.FindStringSubmatch(text)
+	return form != nil && (form[1] == "" || publicWords[form[1]] || isVersion(form[1]))
 }
 
 func isVersion(text string) bool {
@@ -121,7 +138,7 @@ func withhold(c, known model.Component, shown string) model.Component {
 		c.Qualified = c.Name
 	}
 	if c.Name != known.Name || c.Qualified != known.Qualified {
-		c.Hidden = known.Qualified
+		c.Hidden, c.Partial = known.Qualified, known.Partial
 	}
 	c.Partial = known.Partial
 	if key := expression.FindStringSubmatch(tag); key != nil {

@@ -123,7 +123,8 @@ func (d *document) apis(n *yaml.Node, depth int) {
 func (d *document) apiOf(f fields) {
 	for _, pair := range d.product(f.scalars("apiVersion"), f.scalars("kind")) {
 		raw, templated := d.written(pair[0])
-		d.api(pair[0].Value, pair[1].Value, raw, d.offset(pair[0]), templated)
+		kind, _ := d.written(pair[1])
+		d.api(pair[0].Value, pair[1].Value, raw, kind, d.offset(pair[0]), templated)
 		if strings.HasPrefix(pair[0].Value, "eksctl.io/") && pair[1].Value == "ClusterConfig" {
 			d.eksctlCluster(f.first("metadata"))
 		}
@@ -149,8 +150,9 @@ func (d *document) eksctlCluster(metadata *yaml.Node) {
 
 var apiName = regexp.MustCompile(`^[A-Za-z0-9./-]+$`)
 
-// api reports one apiVersion and kind pair found at an offset of the source.
-func (d *document) api(apiVersion, kind, raw string, offset int, templated bool) {
+// api reports one apiVersion and kind pair found at an offset of the source;
+// raw and rawKind are how they are written.
+func (d *document) api(apiVersion, kind, raw, rawKind string, offset int, templated bool) {
 	name := apiVersion + "/" + kind
 	if apiName.MatchString(name) {
 		c := model.New(model.KindAPI, name, "", version.Spec{})
@@ -159,6 +161,6 @@ func (d *document) api(apiVersion, kind, raw string, offset int, templated bool)
 		return
 	}
 	if isPlaceholder(name) {
-		d.note(offset, "apiVersion of "+model.ClipRaw(kind)+" is templated: "+model.ClipRaw(raw))
+		d.note(offset, "apiVersion of "+model.ClipRaw(rawKind)+" is templated: "+model.ClipRaw(raw))
 	}
 }

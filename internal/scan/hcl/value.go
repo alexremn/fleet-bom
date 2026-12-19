@@ -130,7 +130,7 @@ func (r *resolver) follow(expr hclsyntax.Expression) reduction {
 	case *hclsyntax.RelativeTraversalExpr:
 		return r.members(expr, r.reduce(e.Source), e.Traversal)
 	case *hclsyntax.IndexExpr:
-		key := r.text(e.Key)
+		key := selector(r.text(e.Key), e.Key)
 		if key.why != "" {
 			return reduction{expr, key.why}
 		}

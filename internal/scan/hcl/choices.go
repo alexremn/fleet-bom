@@ -83,7 +83,7 @@ func (c *chooser) expand(expr hclsyntax.Expression) []hclsyntax.Expression {
 	case *hclsyntax.RelativeTraversalExpr:
 		return c.steps(e, c.expand(e.Source), len(e.Traversal), func(i int) (string, bool) { return stepKey(e.Traversal[i]) })
 	case *hclsyntax.IndexExpr:
-		key := c.r.text(e.Key)
+		key := selector(c.r.text(e.Key), e.Key)
 		return c.steps(e, c.expand(e.Collection), 1, func(int) (string, bool) { return key.value, key.why == "" })
 	}
 	return []hclsyntax.Expression{reduced.expr}

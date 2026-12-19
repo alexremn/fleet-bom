@@ -23,6 +23,14 @@ type object struct {
 	open    string   // why there can be members that are not listed, or ""
 	// computed are the names that came through a reference, with the reference.
 	computed map[string]string
+	// unnamed are the members whose names come from a variable file. They are
+	// never selected, see selector.
+	unnamed []unnamedEntry
+}
+
+type unnamedEntry struct {
+	name, refs string
+	expr       hclsyntax.Expression
 }
 
 func (o *object) set(name string, e entry) {
@@ -103,9 +111,12 @@ func (r *resolver) object(expr hclsyntax.Expression) (*object, string) {
 func (r *resolver) construct(o *object, e *hclsyntax.ObjectConsExpr) {
 	for _, item := range e.Items {
 		key := r.key(item.KeyExpr)
-		if key.why != "" {
-			o.doubt("may be overridden: " + key.why)
-			o.open = key.why
+		if usable := selector(key, item.KeyExpr); usable.why != "" {
+			o.doubt("may be overridden: " + usable.why)
+			o.open = usable.why
+			if key.why == "" {
+				o.unnamed = append(o.unnamed, unnamedEntry{key.value, references(item.KeyExpr), item.ValueExpr})
+			}
 			continue
 		}
 		if !r.spend(1) {
@@ -131,9 +142,10 @@ func (r *resolver) merge(o *object, arg hclsyntax.Expression) {
 		o.doubt("may be overridden: " + why)
 		o.open = why
 	}
-	if from == nil || !r.spend(len(from.names)) {
+	if from == nil || !r.spend(len(from.names)+len(from.unnamed)) {
 		return
 	}
+	o.unnamed = append(o.unnamed, from.unnamed...)
 	for _, name := range from.names {
 		o.set(name, from.entries[name])
 		o.compute(name, from.computed[name])
@@ -154,9 +166,10 @@ func (r *resolver) either(o *object, exprs []hclsyntax.Expression, why string) {
 		if from.open != "" {
 			o.open = from.open
 		}
-		if !r.spend(len(from.names)) {
+		if !r.spend(len(from.names) + len(from.unnamed)) {
 			return
 		}
+		o.unnamed = append(o.unnamed, from.unnamed...)
 		for _, name := range from.names {
 			if _, exists := o.entries[name]; !exists {
 				o.set(name, entry{from.entries[name].expr, why})

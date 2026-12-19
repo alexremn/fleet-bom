@@ -81,7 +81,8 @@ func (r *lineReader) readLine(i int, p place) {
 	root, err := parseYAML(content)
 	if err != nil || root == nil {
 		if imageKey.MatchString(content) && !p.data {
-			r.note(r.text.sourceOffset(r.text.yamlLines[i]+r.indent), "line cannot be read: "+model.ClipRaw(content))
+			offset := r.text.sourceOffset(r.text.yamlLines[i] + r.indent)
+			r.note(offset, "line cannot be read: "+model.ClipRaw(r.text.quote(offset, content)))
 		}
 		r.endArguments()
 		return
@@ -161,20 +162,20 @@ func (r *lineReader) reportHeaders() {
 			own = append(own, h)
 		}
 	}
-	kinds := make([]string, len(own)) // the kind that goes with each header
+	kinds := make([]header, len(own)) // the kind that goes with each header
 	for i, h := range own {
 		if h.isKind {
-			kinds[i] = h.value
+			kinds[i] = h
 		} else if i > 0 {
 			kinds[i] = kinds[i-1]
 		}
 	}
-	next := ""
+	var next header
 	for i := len(own) - 1; i >= 0; i-- {
 		if own[i].isKind {
-			next = own[i].value
-		} else if kind := cmp.Or(next, kinds[i]); kind != "" {
-			r.api(own[i].value, kind, own[i].raw, own[i].offset, own[i].templated)
+			next = own[i]
+		} else if kind := cmp.Or(next, kinds[i]); kind.isKind {
+			r.api(own[i].value, kind.value, own[i].raw, kind.raw, own[i].offset, own[i].templated)
 		}
 	}
 }

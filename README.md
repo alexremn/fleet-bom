@@ -288,8 +288,9 @@ Not read at all:
 
 Read only in part:
 
-- At most 200,000 components and notes each from the YAML and from the Terraform files of a repository; beyond that
-  the scan is incomplete.
+- At most 200,000 components and notes each from the Dockerfiles, the workflows and actions, the other YAML files, the
+  Terraform files and the runtime manifests of a repository, and 16 MiB of workflows and actions; beyond that the scan
+  is incomplete.
 - An image whose registry or path is not resolved matches a query that names a registry as possible only.
 - Terraform variables are resolved within one directory. A version that a module receives from its caller is
   reported as possible inside the module.

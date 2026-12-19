@@ -150,7 +150,11 @@ type fact struct {
 }
 
 func (f found) fact(scope string) fact {
-	return fact{scope, f.Kind, f.Name, f.Qualified, f.Version}
+	name, qualified := f.Name, f.Qualified
+	if known, ok := model.NewImage(f.Hidden); ok {
+		name, qualified = known.Name, f.Hidden
+	}
+	return fact{scope, f.Kind, name, qualified, f.Version}
 }
 
 // maxSegments is more than the path of an image has. An image with a longer one

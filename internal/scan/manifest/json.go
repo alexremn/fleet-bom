@@ -21,20 +21,19 @@ func under(path []string, key ...string) bool {
 	return len(path) >= len(key) && slices.EqualFunc(path[:len(key)], key, strings.EqualFold)
 }
 
-func packageJSON(data []byte) ([]model.Component, error) {
+func packageJSON(data []byte, add adder) error {
 	values, err := jsonpos.Scalars(data)
-	var comps []model.Component
 	for _, v := range values {
 		switch {
 		case under(v.Path, "engines", "node"), under(v.Path, "engines", "[]", "node"):
-			comps = append(comps, semver("node", v.Text, v.Line))
+			add(semver("node", v.Text, v.Line))
 		case slices.Equal(v.Path, []string{"engines"}), slices.Equal(v.Path, []string{"engines", "[]"}):
 			if ver, isNode := legacyEngine(v.Text); isNode {
-				comps = append(comps, semver("node", ver, v.Line))
+				add(semver("node", ver, v.Line))
 			}
 		}
 	}
-	return comps, err
+	return err
 }
 
 // legacyEngine reads the old form of engines, a string or a list of strings
@@ -45,9 +44,8 @@ func legacyEngine(text string) (ver string, isNode bool) {
 	return ver, name == "" || name == "v" || name == "node"
 }
 
-func composerJSON(data []byte) ([]model.Component, error) {
+func composerJSON(data []byte, add adder) error {
 	values, err := jsonpos.Scalars(data)
-	var comps []model.Component
 	for _, v := range values {
 		for _, name := range phpPackages {
 			isPlatform := under(v.Path, "config", "platform", name)
@@ -58,8 +56,8 @@ func composerJSON(data []byte) ([]model.Component, error) {
 			if isPlatform {
 				c.Via = "config.platform"
 			}
-			comps = append(comps, c)
+			add(c)
 		}
 	}
-	return comps, err
+	return err
 }

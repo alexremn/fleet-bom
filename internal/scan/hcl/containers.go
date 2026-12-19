@@ -127,7 +127,7 @@ func (w *imageWalk) object(e *hclsyntax.ObjectConsExpr, holds content) {
 			members = settings{}
 			for _, item := range e.Items {
 				if !isNull(item.ValueExpr) {
-					members[w.x.key(item.KeyExpr).value] = entry{expr: item.ValueExpr}
+					members[selector(w.x.key(item.KeyExpr), item.KeyExpr).value] = entry{expr: item.ValueExpr}
 				}
 			}
 		}
@@ -138,7 +138,7 @@ func (w *imageWalk) object(e *hclsyntax.ObjectConsExpr, holds content) {
 		if isNull(item.ValueExpr) {
 			continue
 		}
-		key := w.x.key(item.KeyExpr).value
+		key := selector(w.x.key(item.KeyExpr), item.KeyExpr).value
 		switch {
 		case key == definitionsKey && holds == anything: // services = { web = { container_definitions = ... } }
 			w.x.containerDefinitions(item.ValueExpr, named)

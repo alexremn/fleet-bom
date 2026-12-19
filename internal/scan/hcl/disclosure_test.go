@@ -309,3 +309,48 @@ func TestComponentsOfARepositoryAreBounded(t *testing.T) {
 		t.Errorf("got %+v", warnings)
 	}
 }
+
+func TestKeyFromAVariableFileDoesNotSelectWhatIsShown(t *testing.T) {
+	const tables = `
+locals {
+  versions = { hunter2 = "1.31", other = "1.32", "1.36" = "1.30" }
+  images   = { hunter2 = "node:26.1.0", other = "php:8.2" }
+  apps     = { hunter2 = { image = "node:26.1.0" }, other = { image = "php:8.2" } }
+}
+`
+	places := []string{
+		cluster("local.versions[var.k]"), cluster(`"${local.versions["${var.k}"]}"`), cluster(`lookup(local.versions, var.k, "1.33")`),
+		cluster(`var.k == "hunter2" ? "1.31" : "1.32"`), cluster(`merge(local.versions, { (var.k) = "1.29" })["hunter2"]`),
+		cluster(`{ (var.k) = "1.31" }["hunter2"]`), cluster("local.versions[local.k]"),
+		`resource "aws_lambda_function" "a" { image_uri = local.images[var.k] }`,
+		`resource "aws_lambda_function" "a" { image_uri = "${local.images[var.k]}" }`,
+		`module "a" { container_definitions = local.apps[var.k] }`,
+		`module "a" { image = local.apps[var.k].image }`,
+		`module "a" { inputs = { hunter2_image_name = "node", ("${var.k}_image_tag") = "26.1.0" } }`,
+		"module \"a\" {\n  for_each = toset([var.k])\n  image = local.images[each.key]\n}",
+		`locals { x = { featureGates = { "A1a" = local.versions[var.k] == "1.31" } } }`,
+	}
+	for _, place := range places {
+		scan := func(key string) string {
+			comps, warnings := hcl.Extract(files{"main.tf": place + tables + "locals { k = var.k }\n", "terraform.tfvars": `k = "` + key + `"`}.repo())
+			return strings.Join(append(lines(comps), lines(warnings)...), "\n")
+		}
+		hit, miss := scan("hunter2"), scan("hunter3")
+		if hit == "" || hit != miss {
+			t.Errorf("%s: a right guess shows\n%s\na wrong one\n%s", place, hit, miss)
+		}
+	}
+}
+
+func TestKeyFromTheModuleOrWithTheFormOfAVersionSelectsAValue(t *testing.T) {
+	f := files{"main.tf": cluster("var.versions[var.env]"), "v.tf": `variable "env" { default = "prod" }
+variable "versions" { default = { prod = "1.31", "1" = "1.32" } }`}
+	wantComponents(t, f, "main.tf:2 platform eks 1.31")
+	f["env/a.tfvars"] = `env = "1"`
+	wantComponents(t, f, "main.tf:2 platform eks 1.31", "main.tf:2 platform eks 1.32")
+	f["env/a.tfvars"] = `env = "prod"`
+	comps := wantComponents(t, f, "main.tf:2 platform eks ?", "main.tf:2 platform eks 1.31")
+	if len(comps) == 2 && comps[0].Via != "key var.env comes from a variable file, not used (var-file env/a.tfvars)" {
+		t.Errorf("via %q", comps[0].Via)
+	}
+}

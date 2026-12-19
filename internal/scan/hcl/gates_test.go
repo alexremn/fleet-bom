@@ -2,7 +2,13 @@
 
 package hcl_test
 
-import "testing"
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/alexremn/fleet-bom/internal/scan/hcl"
+)
 
 func TestGatesInAHeredocInsideBase64encode(t *testing.T) {
 	comps := wantComponents(t, files{"main.tf": `resource "aws_launch_template" "nodes" {
@@ -138,4 +144,27 @@ func TestUnderscoreSpellingOfTheFlag(t *testing.T) {
 		t.Errorf("via %q", comps[0].Via)
 	}
 	wantWarnings(t, f, "unresolved main.tf:5 ~ templated")
+}
+
+func TestManyGatesInALongTextAreReadInLinearTime(t *testing.T) {
+	// One line with all gates, and one gate per line, behind a long text.
+	filler, gate := strings.Repeat("# "+strings.Repeat("x", 80)+"\n", 4_000), "NodeSwap=true"
+	for name, text := range map[string]string{
+		"line":  filler + "kubelet --feature-gates=" + strings.Repeat(gate+",", 45_000) + "${var.x}\n",
+		"lines": filler + strings.Repeat("kubelet --feature-gates="+gate+" ${var.x}\n", 5_000),
+		"list":  "",
+	} {
+		f := files{"main.tf": "locals {\n  a = <<EOT\n" + text + "EOT\n}\n"}
+		if name == "list" {
+			f = files{"main.tf": `locals { a = ["--feature-gates", "` + strings.Repeat(gate+",", 90_000) + `${var.x}"] }`}
+		}
+		start := time.Now()
+		comps, _ := hcl.Extract(f.repo())
+		if len(comps) == 0 {
+			t.Errorf("%s: no gates", name)
+		}
+		if spent := time.Since(start); spent > 10*time.Second {
+			t.Errorf("%s: took %s", name, spent)
+		}
+	}
 }

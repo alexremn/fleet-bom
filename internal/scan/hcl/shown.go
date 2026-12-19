@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/hashicorp/hcl/v2/hclsyntax"
+
 	"github.com/alexremn/fleet-bom/internal/model"
 	"github.com/alexremn/fleet-bom/internal/version"
 )
@@ -49,6 +51,7 @@ var (
 		`kube-controller-manager|kube-scheduler|kube-proxy|kubectl|alpine|debian|ubuntu|busybox|amazonlinux|fluentd|fluent-bit|` +
 		`grafana|prometheus|alertmanager|loki|tempo|datadog-agent|aws-xray-daemon|wordpress|tomcat|jenkins|sonarqube|keycloak)$`)
 
+	gateWord = regexp.MustCompile(`[A-Za-z0-9]+`)
 	// gatePair is a feature gate with its value, in a list or a map.
 	gatePair = regexp.MustCompile(`\b[A-Z][A-Za-z0-9]*["']?\s*[=:]\s*["']?(?:true|false)\b`)
 )
@@ -64,10 +67,26 @@ func versionFrom(t text, parse func(string) version.Spec, refs string) (shown st
 		return shownVersion(t.value), spec
 	case t.why != "":
 		return shownVersion(t.own()), parse(unresolved)
-	case len(t.value) <= maxVersion && (spec.Known() && releases.MatchString(t.value) || isAlias(t.value)):
+	case isVersion(t.value, spec):
 		return shownVersion(t.value), spec
 	}
 	return "", version.Unknown("value of " + cmp.Or(refs, "a variable") + " is not a version, not shown")
+}
+
+// isVersion reports whether a value with the given Spec has the form of a version.
+func isVersion(value string, spec version.Spec) bool {
+	return len(value) <= maxVersion && (spec.Known() && releases.MatchString(value) || isAlias(value))
+}
+
+// selector returns the key of a table as it may be used. One from a variable
+// file counts as unknown unless it has the form of a version: a table of guesses
+// in a pull request, local.guesses[var.password], would tell which one is right.
+// To hide only the value is not enough, since a finding tells it too.
+func selector(key text, expr hclsyntax.Expression) text {
+	if len(expr.Variables()) == 0 || !strings.ContainsRune(key.marked, variableStart) || key.why != "" || isVersion(key.value, version.ParseTag(key.value)) {
+		return key
+	}
+	return text{value: unresolved, why: "key " + cmp.Or(references(expr), aVariable) + " comes from a variable file, not used"}
 }
 
 func isAlias(s string) bool { return aliases.FindString(s) == s && s != "" }
@@ -167,8 +186,17 @@ func shownRepository(t text, repository string) string {
 	return unresolved
 }
 
-// shownGates returns the text with only the complete gates of every reference.
-// A gate may be shown when its name is in there.
-func shownGates(t text) string {
-	return t.reduced(func(s string) string { return strings.Join(gatePair.FindAllString(s, -1), ",") })
+// shownGates returns which gates in a text may be shown: all that are written at
+// the place itself, and of a reference the complete ones. It reads the text
+// once, because the text can have very many gates.
+func shownGates(t text) func(name string) bool {
+	if !t.isReferenced() {
+		return func(string) bool { return true }
+	}
+	shown := map[string]bool{}
+	text := t.reduced(func(s string) string { return strings.Join(gatePair.FindAllString(s, -1), ",") })
+	for _, word := range gateWord.FindAllString(text, -1) {
+		shown[word] = true
+	}
+	return func(name string) bool { return shown[name] }
 }

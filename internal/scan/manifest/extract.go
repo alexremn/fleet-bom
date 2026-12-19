@@ -15,9 +15,12 @@ import (
 	"github.com/alexremn/fleet-bom/internal/version"
 )
 
+// adder takes one component and reports whether it wants more.
+type adder func(model.Component) bool
+
 // parsers read one file each, without a byte order mark. The error is a
-// *jsonpos.SyntaxError; components found before it are returned with it.
-var parsers = map[string]func([]byte) ([]model.Component, error){
+// *jsonpos.SyntaxError; components found before it are added all the same.
+var parsers = map[string]func([]byte, adder) error{
 	".nvmrc":          nodeVersion,
 	".node-version":   nodeVersion,
 	".python-version": pythonVersion,
@@ -30,32 +33,33 @@ var parsers = map[string]func([]byte) ([]model.Component, error){
 
 // Extract implements model.Extractor.
 func Extract(repo *model.Repo) ([]model.Component, []model.Warning) {
-	var comps []model.Component
-	var warnings []model.Warning
+	found := model.NewFound("runtime manifests")
 	for _, file := range repo.Files {
+		if found.IsFull() {
+			break
+		}
 		if model.Classify(file) != model.FileManifest {
 			continue
 		}
 		data, err := repo.Read(file)
 		if err != nil {
-			warnings = append(warnings, model.ReadWarning(file, err))
+			found.Warn(model.ReadWarning(file, err))
 			continue
 		}
-		found, err := parsers[path.Base(file)](bytes.TrimPrefix(data, []byte("\ufeff")))
+		err = parsers[path.Base(file)](bytes.TrimPrefix(data, []byte("\ufeff")), func(c model.Component) bool {
+			c.Source, c.File = model.SourceManifest, file
+			return found.Add(c)
+		})
 		if err != nil {
 			warning := model.Warning{Code: model.WarnParse, File: file, Message: err.Error()}
 			var syntax *jsonpos.SyntaxError
 			if errors.As(err, &syntax) {
 				warning.Line = syntax.Line
 			}
-			warnings = append(warnings, warning)
-		}
-		for _, c := range found {
-			c.Source, c.File = model.SourceManifest, file
-			comps = append(comps, c)
+			found.Warn(warning)
 		}
 	}
-	return comps, warnings
+	return found.Components, found.Warnings
 }
 
 func runtime(name, ver string, spec version.Spec, line int) model.Component {

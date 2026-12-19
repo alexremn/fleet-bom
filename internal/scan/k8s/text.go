@@ -112,6 +112,15 @@ func (t *text) sourceLine(offset int) int {
 	return sort.Search(len(t.sourceLines), func(i int) bool { return t.sourceLines[i] > offset })
 }
 
+// quote returns the source line at an offset for a message about content, which
+// in a template can hold text from a values file.
+func (t *text) quote(offset int, content string) string {
+	if t.segments == nil {
+		return content
+	}
+	return strings.TrimSpace(t.restOfLine(t.sourceLines[t.sourceLine(offset)-1]))
+}
+
 // restOfLine returns the source from an offset to the end of its line.
 func (t *text) restOfLine(offset int) string {
 	return restOfLine(t.source[offset:])

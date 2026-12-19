@@ -28,7 +28,7 @@ func meaningful(data []byte) ([]line, error) {
 		number++
 		content, _, _ := strings.Cut(raw, "#")
 		if content = strings.TrimSpace(content); content != "" {
-			lines = append(lines, line{content, number})
+			lines = append(lines, line{strings.Clone(content), number}) // a component must not hold the whole file
 		}
 	}
 	return lines, nil
@@ -45,27 +45,28 @@ func versionLines(data []byte) ([]line, error) {
 }
 
 // nodeVersion reads .nvmrc and .node-version, where only the first line counts.
-func nodeVersion(data []byte) ([]model.Component, error) {
+func nodeVersion(data []byte, add adder) error {
 	lines, err := versionLines(data)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return []model.Component{pinned("node", lines[0].text, lines[0].number)}, nil
+	add(pinned("node", lines[0].text, lines[0].number))
+	return nil
 }
 
-func pythonVersion(data []byte) ([]model.Component, error) {
+func pythonVersion(data []byte, add adder) error {
 	lines, err := versionLines(data)
-	var comps []model.Component
 	for _, l := range lines {
-		comps = append(comps, pinned("python", l.text, l.number))
+		if !add(pinned("python", l.text, l.number)) {
+			break
+		}
 	}
-	return comps, err
+	return err
 }
 
 // toolVersions reads "<tool> <version> [<fallback version>...]" lines.
-func toolVersions(data []byte) ([]model.Component, error) {
+func toolVersions(data []byte, add adder) error {
 	lines, err := meaningful(data)
-	var comps []model.Component
 	for _, l := range lines {
 		words := strings.Fields(l.text)
 		tool, versions := strings.TrimPrefix(words[0], "core:"), words[1:] // "core:" is mise's built-in backend
@@ -73,10 +74,12 @@ func toolVersions(data []byte) ([]model.Component, error) {
 			versions = []string{""}
 		}
 		for _, v := range versions {
-			comps = append(comps, pinned(tool, v, l.number))
+			if !add(pinned(tool, v, l.number)) {
+				return err
+			}
 		}
 	}
-	return comps, err
+	return err
 }
 
 // pinned reads a version or range as a version manager does: in "1.18.1-otp-27"

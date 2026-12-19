@@ -136,6 +136,9 @@ func (r *run) command(words []shellwords.Word) {
 			r.unresolved("xargs", manager.via, word.Line)
 		}
 		for _, pkg := range packages {
+			if r.found.IsFull() {
+				return
+			}
 			r.install(pkg, manager.via)
 		}
 		return

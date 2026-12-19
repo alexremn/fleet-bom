@@ -82,6 +82,9 @@ func parseYAML(content string) (*yaml.Node, error) {
 
 var yamlErrorLine = regexp.MustCompile(`^yaml: (?:line (\d+): )?`)
 
+// anchorName is the only text of the document that the parser quotes.
+var anchorName = regexp.MustCompile(`anchor '[^']*'`)
+
 // warnParse reports a document that is not valid YAML, at the line the parser
 // complains about.
 func (d *document) warnParse(code string, c chunk, err error, prefix string) {
@@ -91,6 +94,9 @@ func (d *document) warnParse(code string, c chunk, err error, prefix string) {
 		if n, err := strconv.Atoi(m[1]); err == nil {
 			line = min(max(n, 1), c.end-c.first)
 		}
+	}
+	if d.text.segments != nil {
+		message = anchorName.ReplaceAllString(message, "anchor") // it can come from a values file
 	}
 	offset := d.text.sourceOffset(d.text.yamlLines[c.first+line-1])
 	d.warn(code, d.in.path, d.text.sourceLine(offset), prefix+model.ClipRaw(message))
@@ -125,16 +131,19 @@ func (d *document) written(n *yaml.Node) (raw string, templated bool) {
 		offset = d.contentOffset(&yaml.Node{Line: n.Line, Style: yaml.LiteralStyle}, 0)
 	}
 	raw = d.text.restOfLine(offset)
-	if !strings.Contains(raw, "{{") {
+	templated = strings.Contains(raw, "{{")
+	if !templated && strings.Contains(raw, n.Value) {
 		return n.Value, false
 	}
-	return scalarText(raw), true
+	return scalarText(raw), templated // what continues on other lines can hold a value
 }
 
 // scalarText cuts the scalar at the start of a line of a template: without
 // its quotes and without a comment, both of which can occur inside actions.
 func scalarText(line string) string {
-	line = strings.TrimSpace(line)
+	if line = strings.TrimSpace(line); line == "" {
+		return ""
+	}
 	line = line[:min(len(line), maxReference)]
 	quote := line[0]
 	isQuoted := quote == '"' || quote == '\''

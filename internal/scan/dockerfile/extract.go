@@ -30,23 +30,23 @@ var (
 
 // Extract implements model.Extractor.
 func Extract(repo *model.Repo) ([]model.Component, []model.Warning) {
-	var components []model.Component
-	var warnings []model.Warning
+	found := model.NewFound("Dockerfiles")
 	for _, path := range repo.Files {
+		if found.IsFull() {
+			break
+		}
 		if model.Classify(path) != model.FileDockerfile {
 			continue
 		}
 		content, err := repo.Read(path)
 		if err != nil {
-			warnings = append(warnings, model.ReadWarning(path, err))
+			found.Warn(model.ReadWarning(path, err))
 			continue
 		}
-		f := file{path: path}
+		f := file{path: path, found: found}
 		f.read(content)
-		components = append(components, f.components...)
-		warnings = append(warnings, f.warnings...)
 	}
-	return components, warnings
+	return found.Components, found.Warnings
 }
 
 // file is the state of one Dockerfile while its instructions are walked.
@@ -65,13 +65,16 @@ type file struct {
 	vars    env            // ARGs and ENVs of the current stage
 	fromEnv map[string]bool
 
-	components []model.Component
-	warnings   []model.Warning
+	found *model.Found
 }
 
 func (f *file) read(content []byte) {
 	if bytes.IndexByte(content, 0) >= 0 {
 		f.warn(model.WarnParse, 0, "not a UTF-8 text file")
+		return
+	}
+	if hasTooManyWords(content) {
+		f.warn(model.WarnTooLarge, 0, fmt.Sprintf("more than %d words", maxWords))
 		return
 	}
 	text := strings.TrimPrefix(string(bytes.ToValidUTF8(content, []byte("?"))), "\ufeff")
@@ -110,8 +113,25 @@ func (f *file) read(content []byte) {
 			"unknown instruction %q is skipped (%d in this file)", model.ClipRaw(skipped[0].Value), len(skipped)))
 	}
 	for _, node := range result.AST.Children {
+		if f.found.IsFull() {
+			return
+		}
 		f.instruction(node, node.StartLine, node.EndLine)
 	}
+}
+
+// maxWords bounds the syntax tree of one file, which has a node for every word
+// and every line.
+const maxWords = 2_000_000
+
+func hasTooManyWords(content []byte) bool {
+	words := 0
+	for range bytes.FieldsSeq(content) {
+		if words++; words > maxWords {
+			return true
+		}
+	}
+	return false
 }
 
 func hasInstruction(lines []string) bool {
@@ -223,11 +243,11 @@ func (f *file) env(node *parser.Node) {
 func (f *file) add(c model.Component, raw, via string, line int) {
 	c.Raw, c.Via = model.ClipRaw(raw), via
 	c.Source, c.File, c.Line = model.SourceDockerfile, f.path, line
-	f.components = append(f.components, c)
+	f.found.Add(c)
 }
 
 func (f *file) warn(code string, line int, message string) {
-	f.warnings = append(f.warnings, model.Warning{
+	f.found.Warn(model.Warning{
 		Code: code, File: f.path, Line: line, Message: strings.ReplaceAll(message, model.Unknown, "?"),
 	})
 }

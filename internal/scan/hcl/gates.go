@@ -108,11 +108,11 @@ func (x *extraction) gatesInFiles(expr hclsyntax.Expression, seen map[hclsyntax.
 	})
 }
 
-// addGate reports a gate. A name that is not in known, the text that may be
-// shown, is hidden behind refs, the references it came through.
-func (x *extraction) addGate(g gates.Gate, known, refs, file string, line int, via string) {
+// addGate reports a gate. A name that may not be shown is hidden behind refs,
+// the references it came through.
+func (x *extraction) addGate(g gates.Gate, isShown bool, refs, file string, line int, via string) {
 	name := strings.Clone(g.Name)
-	if strings.Contains(known, name) {
+	if isShown {
 		x.add(model.NewGate(name, g.Value), file, line, via)
 		return
 	}
@@ -136,19 +136,23 @@ func (x *extraction) gatesInText(e *hclsyntax.TemplateExpr) {
 		return
 	}
 	t, lines = x.withoutOwnGates(e, t, lines)
-	value, known, reasons := t.value, shownGates(t), x.reasons(e)
+	value, isShown, reasons := t.value, shownGates(t), x.reasons(e)
 	text := strings.Split(value, "\n")
+	hasMap, last := strings.Contains(value, "featureGates"), -1
+	via, isTemplated := "", false // of the line with the number last: one line can have very many gates
 	for _, g := range gates.FromText(value) {
-		if g.Value == "" && x.isInserted(e.SrcRange.Filename) && !templated.MatchString(text[min(g.Index, len(text)-1)]) {
-			x.note(hcl.Range{Filename: e.SrcRange.Filename, Start: hcl.Pos{Line: lines[min(g.Index, len(lines)-1)]}}, noteInserted)
-			continue
-		}
-		via := viaMap
-		if mentionsFlag(text[min(g.Index, len(text)-1)]) || !strings.Contains(value, "featureGates") {
-			via = viaFlag
+		if i := min(g.Index, len(text)-1); i != last {
+			last, via, isTemplated = i, viaMap, templated.MatchString(text[i])
+			if !hasMap || mentionsFlag(text[i]) {
+				via = viaFlag
+			}
 		}
 		line := lines[min(g.Index, len(lines)-1)]
-		x.addGate(g, known, reasons[line], e.SrcRange.Filename, line, via)
+		if g.Value == "" && x.isInserted(e.SrcRange.Filename) && !isTemplated {
+			x.note(hcl.Range{Filename: e.SrcRange.Filename, Start: hcl.Pos{Line: line}}, noteInserted)
+			continue
+		}
+		x.addGate(g, isShown(g.Name), reasons[line], e.SrcRange.Filename, line, via)
 	}
 	for _, i := range templatedLines(text) {
 		x.note(hcl.Range{Filename: e.SrcRange.Filename, Start: hcl.Pos{Line: lines[i]}}, noteTemplated)
@@ -241,7 +245,7 @@ func (x *extraction) gateSetting(name text, refs string, value hclsyntax.Express
 		return
 	}
 	if m[1] != "" {
-		x.gatePair(m[1], name.own(), refs, value)
+		x.gatePair(m[1], strings.Contains(name.own(), m[1]), refs, value)
 		return
 	}
 	o, _ := x.object(value)
@@ -250,21 +254,20 @@ func (x *extraction) gateSetting(name text, refs string, value hclsyntax.Express
 		return
 	}
 	for _, name := range o.names {
-		known, refs := name, o.computed[name]
-		if refs != "" {
-			known = ""
-		}
-		x.gatePair(name, known, refs, o.entries[name].expr)
+		x.gatePair(name, o.computed[name] == "", o.computed[name], o.entries[name].expr)
+	}
+	for _, e := range o.unnamed {
+		x.gatePair(e.name, false, e.refs, e.expr)
 	}
 	if o.open != "" {
 		x.note(value.Range(), noteTemplated)
 	}
 }
 
-func (x *extraction) gatePair(name, known, refs string, value hclsyntax.Expression) {
+func (x *extraction) gatePair(name string, isShown bool, refs string, value hclsyntax.Expression) {
 	rng := value.Range()
 	for _, g := range gates.ParseList(name + "=" + x.text(value).value) {
-		x.addGate(g, known, refs, rng.Filename, rng.Start.Line, viaMap)
+		x.addGate(g, isShown && g.Name == name, refs, rng.Filename, rng.Start.Line, viaMap)
 	}
 }
 
@@ -284,8 +287,9 @@ func (x *extraction) gateList(value hclsyntax.Expression, via string) {
 
 func (x *extraction) gateItem(value hclsyntax.Expression, via string) {
 	t, rng := x.text(value), value.Range()
+	isShown, refs := shownGates(t), references(value)
 	for _, g := range gates.ParseList(t.value) {
-		x.addGate(g, shownGates(t), references(value), rng.Filename, rng.Start.Line, via)
+		x.addGate(g, isShown(g.Name), refs, rng.Filename, rng.Start.Line, via)
 	}
 	if strings.Contains(t.value, unresolved) {
 		x.note(rng, noteTemplated)

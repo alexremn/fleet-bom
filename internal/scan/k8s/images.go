@@ -86,11 +86,14 @@ func (d *document) kustomizedImage(f fields) {
 		return // the entry changes nothing
 	}
 	ref := reference{repository: cmp.Or(f.text("newName"), f.text("name")), tag: f.text("newTag"), digest: f.text("digest")}.String()
-	if c, ok := d.newImage(ref, ref, at); ok {
+	raw, templated := d.written(at)
+	if d.text.segments == nil {
+		raw = ref
+	}
+	if c, ok := d.newImage(ref, raw, at); ok {
 		if pin == nil && !c.Spec.Known() {
 			c.Spec = version.Unknown("newName only: the tag stays the one set where the image is used")
 		}
-		_, templated := d.written(at)
 		d.report(c, at, templated)
 	}
 }
@@ -175,27 +178,52 @@ func (d *document) overriddenTag(f fields, tags []*yaml.Node, p place, ofImage b
 		return
 	}
 	base := d.overridden(p)
-	repository := cmp.Or(base.text("repository"), base.text("repo"), base.text("image"))
-	if hasTag(repository) {
+	repository := base.part(p, "repository", "repo", "image")
+	if hasTag(repository.actual) {
 		return // a complete reference does not take a tag from elsewhere
 	}
-	registry, digest := cmp.Or(f.text("registry"), base.text("registry")), f.text("digest")
+	registry, digest := base.part(p, "registry"), f.text("digest")
+	if own := f.text("registry"); own != "" {
+		registry = part{own, own, own}
+	}
 	for _, tag := range tags {
-		if repository == "" {
+		if repository.actual == "" {
 			if ofImage {
 				d.note(d.offset(tag), "image tag without a repository")
 			}
 			continue
 		}
-		parts := reference{registry: registry, repository: repository, digest: digest}
-		if tag.Value != digest {
-			parts.tag = tag.Value
+		ownTag := tag.Value
+		if ownTag == digest {
+			ownTag = ""
 		}
-		if c, ok := d.newImage(parts.String(), parts.String(), tag); ok {
+		ref := reference{registry.text, repository.text, ownTag, digest}.String()
+		actual := reference{registry.actual, repository.actual, ownTag, digest}.String()
+		shown := reference{registry.shown, repository.shown, ownTag, digest}.String()
+		if c, ok := d.newHiddenImage(ref, actual, shown, shown, tag); ok {
 			c.Via = viaValues
 			d.report(c, tag, false)
 		}
 	}
+}
+
+// part is a part of a reference that another file holds: with a placeholder
+// when it must not be shown, as it is, and with an expression for it.
+type part struct{ text, actual, shown string }
+
+// part returns the first of some keys of the mapping at a place that has text.
+func (f fields) part(p place, keys ...string) part {
+	for _, key := range keys {
+		text := f.text(key)
+		switch {
+		case text == "":
+			continue
+		case isPublic(key, text):
+			return part{text, text, text}
+		}
+		return part{model.Unknown, text, "{{ .Values." + strings.Join(append(slices.Clone(p.keys), key), ".") + " }}"}
+	}
+	return part{}
 }
 
 // overridden returns the mapping that a place of this values file overrides:
@@ -235,7 +263,8 @@ func (d *document) embeddedImages(n *yaml.Node, p place) {
 		isMapping := strings.HasPrefix(value, "{") && !strings.HasPrefix(value, "{{")
 		if isMapping || !isSomethingElse(substitution.ReplaceAllString(value, model.Unknown)) {
 			content := strings.TrimSpace(n.Value[span[0]:span[1]])
-			d.note(d.contentOffset(n, line), "image in embedded text is not read: "+model.ClipRaw(content))
+			offset := d.contentOffset(n, line)
+			d.note(offset, "image in embedded text is not read: "+model.ClipRaw(d.text.quote(offset, content)))
 		}
 	}
 }

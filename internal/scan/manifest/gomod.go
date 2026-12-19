@@ -14,7 +14,7 @@ import (
 )
 
 // goMod reports the minimum Go version: the toolchain line, else the go line.
-func goMod(data []byte) ([]model.Component, error) {
+func goMod(data []byte, add adder) error {
 	file, err := modfile.Parse("go.mod", data, nil)
 	if err != nil {
 		// Parse rejects directives newer than itself. ParseLax skips them, and
@@ -22,21 +22,22 @@ func goMod(data []byte) ([]model.Component, error) {
 		file, err = modfile.ParseLax("go.mod", data, nil)
 	}
 	if err != nil {
-		return nil, goModError(err)
+		return goModError(err)
 	}
 	if t := file.Toolchain; t != nil && t.Name != "default" {
-		return minimumGo(strings.TrimPrefix(t.Name, "go"), "toolchain", t.Syntax), nil
+		add(minimumGo(strings.TrimPrefix(t.Name, "go"), "toolchain", t.Syntax))
+	} else if file.Go != nil {
+		add(minimumGo(file.Go.Version, "go", file.Go.Syntax))
+	} else {
+		add(runtime("go", "", version.Unknown("no go directive"), 1))
 	}
-	if file.Go != nil {
-		return minimumGo(file.Go.Version, "go", file.Go.Syntax), nil
-	}
-	return []model.Component{runtime("go", "", version.Unknown("no go directive"), 1)}, nil
+	return nil
 }
 
-func minimumGo(ver, directive string, at *modfile.Line) []model.Component {
+func minimumGo(ver, directive string, at *modfile.Line) model.Component {
 	c := runtime("go", ver, version.ParseSpec(">="+ver, version.Semver), at.Start.Line)
 	c.Via = directive + " directive (minimum)"
-	return []model.Component{c}
+	return c
 }
 
 // goModError keeps the first error of the list and its line.
