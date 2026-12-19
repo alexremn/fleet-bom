@@ -30,3 +30,4 @@ make run ARGS="query node examples/fleet/payments-api"
 
 - Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
 - Contributions are licensed under Apache-2.0.
+- Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).

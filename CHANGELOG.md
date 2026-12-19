@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-19
+
+First release.
+
 ### Added
 
 - `fleet-bom scan`: every place that a rule of the catalog selects, in Dockerfiles, Kubernetes manifests, Helm
@@ -20,3 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   variables that could be a secret is not printed.
 - `--org` and `--repos`: repositories read through the GitHub API, without cloning.
 - A GitHub Action in `action/`.
+
+[Unreleased]: https://github.com/alexremn/fleet-bom/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/alexremn/fleet-bom/releases/tag/v0.1.0

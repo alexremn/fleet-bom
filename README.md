@@ -1,7 +1,9 @@
 # fleet-bom
 
+[![release](https://img.shields.io/github/v/release/alexremn/fleet-bom?sort=semver&color=blue)](https://github.com/alexremn/fleet-bom/releases)
 [![CI](https://github.com/alexremn/fleet-bom/actions/workflows/ci.yml/badge.svg)](https://github.com/alexremn/fleet-bom/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Go Reference](https://pkg.go.dev/badge/github.com/alexremn/fleet-bom.svg)](https://pkg.go.dev/github.com/alexremn/fleet-bom)
+[![License](https://img.shields.io/github/license/alexremn/fleet-bom)](LICENSE)
 
 > Where, across our repositories, does this affected runtime, deprecated cloud version or removed Kubernetes
 > feature gate actually run, and who owns each place?
@@ -25,13 +27,37 @@ as `repository:file:line` with the owner from CODEOWNERS. It reads:
 
 It scans directories offline. Only `--org` and `--repos` use the network. It runs nothing that it finds.
 
+![fleet-bom listing the EKS clusters out of standard support and the places that use an affected Node.js version, each with its owner](docs/demo.gif)
+
 ## Install
 
-The repository is private and has no release yet, so `go install` and Homebrew do not work; build from a checkout
-with Go 1.26.8 or later:
+Homebrew, on macOS and Linux:
 
 ```bash
-go build -o fleet-bom ./cmd/fleet-bom
+brew install alexremn/tap/fleet-bom
+```
+
+With Go 1.26.8 or later:
+
+```bash
+go install github.com/alexremn/fleet-bom/cmd/fleet-bom@latest
+```
+
+Or download the archive for Linux, macOS or Windows (amd64 and arm64) from the
+[releases page](https://github.com/alexremn/fleet-bom/releases).
+
+### Verify a download
+
+Each release has a `checksums.txt` with a keyless [cosign](https://github.com/sigstore/cosign) signature, an SBOM for
+each archive, and build provenance that GitHub attests:
+
+```bash
+cosign verify-blob checksums.txt \
+  --bundle checksums.txt.sigstore.json \
+  --certificate-identity-regexp '^https://github\.com/alexremn/fleet-bom/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+sha256sum --check --ignore-missing checksums.txt    # macOS: shasum -a 256 --check --ignore-missing checksums.txt
+gh attestation verify fleet-bom_*.tar.gz --repo alexremn/fleet-bom
 ```
 
 ## Quickstart
@@ -252,16 +278,15 @@ jobs:
           go-version: "1.26"
           check-latest: true
           cache: false
-      - uses: alexremn/fleet-bom/action@<commit>
+      - uses: alexremn/fleet-bom/action@v0.1.0 # better: the full commit SHA of the release
         with:
           fail-on: critical
 ```
 
-The Action builds fleet-bom from its own source at the commit you pin, hence the Go step; `binary` names an existing
+The Action builds fleet-bom from its own source at the ref you pin, hence the Go step; `binary` names an existing
 executable instead. It writes the report to the job summary, annotates the lines, and ends with the exit code of the
 scan. It does not upload anything: the output `sarif-file` is the path for `github/codeql-action/upload-sarif`. All
-inputs are in [`action/action.yml`](action/action.yml). While this repository is private, its settings decide which
-other repositories may use the Action.
+inputs are in [`action/action.yml`](action/action.yml).
 
 ## Limits
 
@@ -316,8 +341,9 @@ Local and remote scans differ:
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[Apache-2.0](LICENSE).
+[Apache-2.0](LICENSE). The release archives hold the licences of the linked modules in `third_party_licenses/`. One of
+them, [hashicorp/hcl](https://github.com/hashicorp/hcl), is under MPL-2.0; its source is at that link, unmodified.
