@@ -1,0 +1,5 @@
+# The last matching line wins.
+* @acme/payments
+
+/deploy/ @acme/platform
+/.github/ @acme/platform @acme/payments

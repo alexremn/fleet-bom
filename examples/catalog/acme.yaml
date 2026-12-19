@@ -1,0 +1,17 @@
+# Organisation-specific rules for the example fleet. Use them next to the
+# built-in catalog: fleet-bom scan --catalog examples/catalog <paths...>
+schema_version: 1
+rules:
+  - id: ACME-K8S-REMOVED-APIS
+    title: Kubernetes API versions that current clusters no longer serve
+    severity: high
+    category: deprecation
+    matchers:
+      - kind: k8s-api
+        names: ["policy/v1beta1/*", "batch/v1beta1/*"]
+        note: "Not served since Kubernetes 1.25."
+    remediation: >-
+      Move PodDisruptionBudget to policy/v1 and CronJob to batch/v1. Both replacements have been served since
+      Kubernetes 1.21. PodSecurityPolicy has no replacement in policy/v1: use Pod Security Admission instead.
+    references:
+      - https://kubernetes.io/docs/reference/using-api/deprecation-guide/#v1-25

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fleet-bom catalog file",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "rules"],
+  "properties": {
+    "schema_version": {
+      "description": "Version of the rule format.",
+      "const": 1
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "severity": { "enum": ["low", "medium", "high", "critical"] },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "severity", "category", "matchers", "remediation", "references"],
+      "properties": {
+        "id": {
+          "description": "Unique, upper case. A custom rule replaces the embedded rule with the same ID.",
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9._-]{1,63}$"
+        },
+        "title": { "type": "string", "pattern": "^[^\\n\\r]*\\S[^\\n\\r]*$", "maxLength": 200 },
+        "severity": { "$ref": "#/$defs/severity" },
+        "category": { "enum": ["cve", "deprecation", "feature-gate", "eol"] },
+        "matchers": {
+          "description": "A component is selected when any matcher selects it.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/matcher" }
+        },
+        "remediation": { "type": "string", "pattern": "\\S" },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^https?://[^\\s/]\\S*$" }
+        }
+      }
+    },
+    "matcher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["names"],
+      "properties": {
+        "kind": {
+          "description": "Kind of component; any kind when absent.",
+          "enum": [
+            "runtime",
+            "image",
+            "gha-action",
+            "gha-runtime",
+            "k8s-feature-gate",
+            "k8s-api",
+            "platform",
+            "terraform-provider",
+            "helm-chart"
+          ]
+        },
+        "names": {
+          "description": "Component names without a version; \"*\" matches any text up to the next \"/\".",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9._/+*?\\[\\]\\\\^-]+$" }
+        },
+        "version": {
+          "description": "Affected versions, for example \">=26.0.0 <26.15.1 || 27.x\"; every version when absent.",
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "description": "Overrides the severity of the rule for this matcher.",
+          "$ref": "#/$defs/severity"
+        },
+        "note": {
+          "description": "Shown with the finding.",
+          "type": "string",
+          "pattern": "^[^\\n\\r]*\\S[^\\n\\r]*$"
+        }
+      },
+      "if": {
+        "required": ["kind"],
+        "properties": { "kind": { "enum": ["k8s-feature-gate", "k8s-api"] } }
+      },
+      "then": { "properties": { "version": false } }
+    }
+  }
+}

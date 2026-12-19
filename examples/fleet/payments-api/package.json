@@ -1,0 +1,24 @@
+{
+  "name": "@acme/payments-api",
+  "version": "3.8.2",
+  "private": true,
+  "description": "Payment intents, captures and refunds",
+  "type": "module",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=26.0.0 <27"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "test": "node --test \"dist/**/*.test.js\""
+  },
+  "dependencies": {
+    "fastify": "^5.2.0",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.7.2"
+  }
+}

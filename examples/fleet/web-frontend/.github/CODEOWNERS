@@ -1,0 +1,6 @@
+# The last matching line wins.
+* @acme/web
+/docker/ @acme/platform
+# Samples for readers of the handbook, nobody is on call for them.
+/docs/
+*.json @acme/web-leads

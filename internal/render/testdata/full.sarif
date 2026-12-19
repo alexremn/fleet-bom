@@ -1,0 +1,444 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "fleet-bom",
+          "version": "v0.1.0",
+          "informationUri": "https://github.com/alexremn/fleet-bom",
+          "rules": [
+            {
+              "id": "ACME-OLD_CHART",
+              "name": "ACME-OLD_CHART",
+              "shortDescription": {
+                "text": "Charts from the *old* registry"
+              },
+              "fullDescription": {
+                "text": "Charts from the *old* registry"
+              },
+              "help": {
+                "text": "Use the new registry.\nhttps://wiki.example.com/charts"
+              },
+              "helpUri": "https://wiki.example.com/charts",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "deprecation"
+                ]
+              }
+            },
+            {
+              "id": "EKS-EOL-VERSIONS",
+              "name": "EKS-EOL-VERSIONS",
+              "shortDescription": {
+                "text": "EKS versions out of standard support"
+              },
+              "fullDescription": {
+                "text": "EKS versions out of standard support"
+              },
+              "help": {
+                "text": "Upgrade the control plane one minor version at a time.\nhttps://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+              },
+              "helpUri": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            },
+            {
+              "id": "NODE-26-JSON-PARSE",
+              "name": "NODE-26-JSON-PARSE",
+              "shortDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption (CVE-2026-143945)"
+              },
+              "fullDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption (CVE-2026-143945)"
+              },
+              "help": {
+                "text": "Upgrade to Node.js 26.15.1 or later.\nRebuild every image that bundles Node.js.\nhttps://nodejs.org/en/blog/vulnerability/\nhttps://example.com/advisory?id=1\u0026lang=en"
+              },
+              "helpUri": "https://nodejs.org/en/blog/vulnerability/",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cve",
+                  "security"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "QUERY",
+              "name": "QUERY",
+              "shortDescription": {
+                "text": "gha-action:actions/*@\u003c5"
+              },
+              "fullDescription": {
+                "text": "gha-action:actions/*@\u003c5"
+              },
+              "help": {
+                "text": "gha-action:actions/*@\u003c5"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": []
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "fleet-bom/payments-api/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "image node 26.1.0-alpine matches NODE-26-JSON-PARSE (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "cd2fbfe038e79956:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/payments"
+            ],
+            "kind": "image",
+            "name": "node",
+            "version": "26.1.0-alpine"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "image node 26-alpine matches NODE-26-JSON-PARSE (possible); \"26-alpine\" can resolve to versions inside and outside the selected range"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7ace678fb5dd745a:1"
+          },
+          "properties": {
+            "match": "possible",
+            "owners": [
+              "@acme/platform",
+              "@acme/payments"
+            ],
+            "kind": "image",
+            "name": "node",
+            "version": "26-alpine"
+          }
+        },
+        {
+          "ruleId": "ACME-OLD_CHART",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "helm-chart redis 17.0.0 matches ACME-OLD_CHART (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "deploy/chart/Chart.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "258978bbd3f293ce:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "dev@example.com"
+            ],
+            "kind": "helm-chart",
+            "name": "redis",
+            "version": "17.0.0"
+          }
+        }
+      ],
+      "properties": {
+        "repository": "payments-api"
+      }
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "fleet-bom",
+          "version": "v0.1.0",
+          "informationUri": "https://github.com/alexremn/fleet-bom",
+          "rules": [
+            {
+              "id": "ACME-OLD_CHART",
+              "name": "ACME-OLD_CHART",
+              "shortDescription": {
+                "text": "Charts from the *old* registry"
+              },
+              "fullDescription": {
+                "text": "Charts from the *old* registry"
+              },
+              "help": {
+                "text": "Use the new registry.\nhttps://wiki.example.com/charts"
+              },
+              "helpUri": "https://wiki.example.com/charts",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "deprecation"
+                ]
+              }
+            },
+            {
+              "id": "EKS-EOL-VERSIONS",
+              "name": "EKS-EOL-VERSIONS",
+              "shortDescription": {
+                "text": "EKS versions out of standard support"
+              },
+              "fullDescription": {
+                "text": "EKS versions out of standard support"
+              },
+              "help": {
+                "text": "Upgrade the control plane one minor version at a time.\nhttps://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+              },
+              "helpUri": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            },
+            {
+              "id": "NODE-26-JSON-PARSE",
+              "name": "NODE-26-JSON-PARSE",
+              "shortDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption (CVE-2026-143945)"
+              },
+              "fullDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption (CVE-2026-143945)"
+              },
+              "help": {
+                "text": "Upgrade to Node.js 26.15.1 or later.\nRebuild every image that bundles Node.js.\nhttps://nodejs.org/en/blog/vulnerability/\nhttps://example.com/advisory?id=1\u0026lang=en"
+              },
+              "helpUri": "https://nodejs.org/en/blog/vulnerability/",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cve",
+                  "security"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "QUERY",
+              "name": "QUERY",
+              "shortDescription": {
+                "text": "gha-action:actions/*@\u003c5"
+              },
+              "fullDescription": {
+                "text": "gha-action:actions/*@\u003c5"
+              },
+              "help": {
+                "text": "gha-action:actions/*@\u003c5"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": []
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "fleet-bom/platform-infra/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "yaml: did not find expected key"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "k8s/broken.yaml",
+                      "uriBaseId": "%SRCROOT%"
+                    },
+                    "region": {
+                      "startLine": 4
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "EKS-EOL-VERSIONS",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "platform eks 1.31 matches EKS-EOL-VERSIONS (confirmed); extended support ended"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "terraform/eks/main.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "8428f695d00eff68:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "platform",
+            "name": "eks",
+            "version": "1.31"
+          }
+        },
+        {
+          "ruleId": "EKS-EOL-VERSIONS",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "platform eks matches EKS-EOL-VERSIONS (possible); in extended support, billed extra; version unknown: not resolved statically"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "live/prod/eks/terragrunt.hcl",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4764c0890686437b:1"
+          },
+          "properties": {
+            "match": "possible",
+            "owners": [],
+            "kind": "platform",
+            "name": "eks",
+            "version": ""
+          }
+        },
+        {
+          "ruleId": "QUERY",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "gha-action actions/checkout v4 matches QUERY (confirmed); every version \"v4\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/plan.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "42d4e4026c3a9b74:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [],
+            "kind": "gha-action",
+            "name": "actions/checkout",
+            "version": "v4"
+          }
+        }
+      ],
+      "properties": {
+        "repository": "platform-infra"
+      }
+    }
+  ]
+}

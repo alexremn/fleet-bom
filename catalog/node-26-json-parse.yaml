@@ -1,0 +1,17 @@
+schema_version: 1
+rules:
+  - id: NODE-26-JSON-PARSE
+    title: Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)
+    severity: critical
+    category: cve
+    matchers:
+      - names: [node]
+        version: ">=26.0.0 <26.15.1 || >=27.0.0-0 <27.0.0-alpha.0.4.0"
+    remediation: >-
+      Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image.
+      Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the
+      image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are
+      not affected.
+    references:
+      - https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability
+      - https://www.cve.org/CVERecord?id=CVE-2026-143945

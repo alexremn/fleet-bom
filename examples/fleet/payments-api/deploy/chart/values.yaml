@@ -1,0 +1,69 @@
+replicaCount: 3
+
+image:
+  repository: ghcr.io/acme/payments-api
+  pullPolicy: IfNotPresent
+  # Defaults to the chart's appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Schema migrations, run by an init container before every rollout.
+migrations:
+  enabled: true
+  image:
+    repository: node
+    tag: "26.14.1"
+  # Existing ConfigMap with the SQL migration files.
+  configMap: payments-api-migrations
+
+# TLS termination in front of the API.
+proxy:
+  image: envoyproxy/envoy:v1.31.0
+  port: 8443
+  # Existing ConfigMap with envoy.yaml.
+  configMap: payments-api-envoy
+
+# Ships the audit log to the ledger.
+auditForwarder:
+  # Existing ConfigMap with forward.mjs.
+  configMap: payments-api-audit-forwarder
+
+# Existing Secret with DATABASE_URL.
+databaseSecret: payments-api-database
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 443
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

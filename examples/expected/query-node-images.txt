@@ -1,0 +1,10 @@
+QUERY  image:node@26.*
+  confirmed  payments-api:.github/workflows/ci.yml:18                image node 26.15.1-bookworm                  @acme/platform @acme/payments
+  confirmed  payments-api:Dockerfile:3                               image node 26.1.0-alpine (ARG NODE_VERSION)  @acme/payments
+  confirmed  payments-api:Dockerfile:11                              image node 26-alpine                         @acme/payments
+  confirmed  payments-api:deploy/chart/templates/deployment.yaml:92  image node 26.2.0-alpine                     @acme/platform
+  confirmed  payments-api:deploy/chart/values.yaml:18                image node 26.14.1                           @acme/platform
+  confirmed  platform-infra:k8s/apps/report-cron.yaml:25             image node 26.0.0                            @acme/platform @acme/sre
+  confirmed  platform-infra:terraform/services/ecs.tf:18             image node 26.9.0-slim                       @acme/platform
+
+7 findings (7 confirmed, 0 possible) in 4 repositories

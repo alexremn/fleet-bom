@@ -1,0 +1,8 @@
+::error file=Dockerfile,line=5,title=NODE-26-JSON-PARSE::payments-api:Dockerfile:5: image node 26.1.0-alpine matches NODE-26-JSON-PARSE (confirmed)
+::error file=Dockerfile,line=12,title=NODE-26-JSON-PARSE::payments-api:Dockerfile:12: image node 26-alpine matches NODE-26-JSON-PARSE (possible); "26-alpine" can resolve to versions inside and outside the selected range
+::error file=terraform/eks/main.tf,line=7,title=EKS-EOL-VERSIONS::platform-infra:terraform/eks/main.tf:7: platform eks 1.31 matches EKS-EOL-VERSIONS (confirmed); extended support ended
+::warning file=live/prod/eks/terragrunt.hcl,line=21,title=EKS-EOL-VERSIONS::platform-infra:live/prod/eks/terragrunt.hcl:21: platform eks matches EKS-EOL-VERSIONS (possible); in extended support, billed extra; version unknown: not resolved statically
+::notice file=deploy/chart/Chart.yaml,line=9,title=ACME-OLD_CHART::payments-api:deploy/chart/Chart.yaml:9: helm-chart redis 17.0.0 matches ACME-OLD_CHART (confirmed)
+::warning file=.github/workflows/plan.yml,line=14,title=QUERY::platform-infra:.github/workflows/plan.yml:14: gha-action actions/checkout v4 matches QUERY (confirmed); every version "v4" can resolve to is selected
+::warning::6 findings (4 confirmed, 2 possible) in 2 repositories: 2 critical, 1 high, 1 medium, 1 low; SCAN INCOMPLETE: 1 problem, see the warnings
+::warning file=k8s/broken.yaml,line=4::platform-infra:k8s/broken.yaml:4: yaml: did not find expected key [parse-error]

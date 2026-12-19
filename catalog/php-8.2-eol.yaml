@@ -1,0 +1,17 @@
+schema_version: 1
+rules:
+  - id: PHP-8.2-EOL
+    title: PHP 8.2 reaches end of life on 2026-12-31
+    severity: medium
+    category: eol
+    matchers:
+      - names: [php]
+        version: "<8.2"
+        severity: high
+        note: "Already end of life, no security fixes (8.1 ended on 2025-12-31)."
+      - names: [php]
+        version: ">=8.2 <8.3"
+        note: "Security support ends on 2026-12-31."
+    remediation: Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).
+    references:
+      - https://www.php.net/supported-versions.php

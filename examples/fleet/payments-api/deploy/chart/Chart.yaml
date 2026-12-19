@@ -1,0 +1,8 @@
+apiVersion: v2
+name: payments-api
+description: Payment intents, captures and refunds
+type: application
+version: 1.4.0
+appVersion: "3.8.2"
+maintainers:
+  - name: acme-platform

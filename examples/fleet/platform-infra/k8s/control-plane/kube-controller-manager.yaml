@@ -1,0 +1,48 @@
+# Cluster on vSphere that still uses the in-tree cloud provider, hence the
+# older release and the gate that keeps the provider enabled.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kube-controller-manager
+  namespace: kube-system
+  labels:
+    component: kube-controller-manager
+    tier: control-plane
+spec:
+  hostNetwork: true
+  priorityClassName: system-node-critical
+  containers:
+    - name: kube-controller-manager
+      image: registry.k8s.io/kube-controller-manager:v1.30.14
+      command:
+        - kube-controller-manager
+        - --cloud-config=/etc/kubernetes/vsphere.conf
+        - --cloud-provider=vsphere
+        - --controllers=*,bootstrapsigner,tokencleaner
+        - --feature-gates
+        - DisableCloudProviders=false,SeparateTaintEvictionController=true
+        - --kubeconfig=/etc/kubernetes/controller-manager.conf
+        - --leader-elect=true
+        - --root-ca-file=/etc/kubernetes/pki/ca.crt
+        - --service-account-private-key-file=/etc/kubernetes/pki/sa.key
+        - --use-service-account-credentials=true
+      livenessProbe:
+        httpGet:
+          host: 127.0.0.1
+          path: /healthz
+          port: 10257
+          scheme: HTTPS
+        initialDelaySeconds: 10
+        failureThreshold: 8
+      resources:
+        requests:
+          cpu: 200m
+      volumeMounts:
+        - name: kubernetes
+          mountPath: /etc/kubernetes
+          readOnly: true
+  volumes:
+    - name: kubernetes
+      hostPath:
+        path: /etc/kubernetes
+        type: Directory

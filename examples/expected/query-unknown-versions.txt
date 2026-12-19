@@ -1,0 +1,5 @@
+QUERY  node@>=30
+  possible   web-frontend:.github/workflows/test.yml:39  runtime node lts/*  @acme/web
+             version unknown: "lts/*" is an alias, not a pinned version
+
+1 finding (0 confirmed, 1 possible) in 4 repositories

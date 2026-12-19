@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {
+      "id": "ACME-OLD_CHART",
+      "severity": "low",
+      "category": "deprecation",
+      "source": "rules/acme.yaml",
+      "title": "Charts from the *old* registry"
+    },
+    {
+      "id": "EKS-EOL-VERSIONS",
+      "severity": "high",
+      "category": "eol",
+      "source": "embedded",
+      "title": "EKS versions out of standard support"
+    },
+    {
+      "id": "NODE-26-JSON-PARSE",
+      "severity": "critical",
+      "category": "cve",
+      "source": "embedded",
+      "title": "Node.js 26 JSON.parse memory corruption (CVE-2026-143945)"
+    }
+  ]
+}

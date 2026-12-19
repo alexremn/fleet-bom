@@ -1,0 +1,29 @@
+# One document per self-managed cluster. kubeadm takes a single
+# ClusterConfiguration, so the bootstrap script passes on only the one it needs.
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+clusterName: build
+kubernetesVersion: v1.37.4
+controlPlaneEndpoint: build.k8s.example.com:6443
+networking:
+  podSubnet: 10.244.0.0/16
+  serviceSubnet: 10.96.0.0/12
+apiServer:
+  extraArgs:
+    - name: authorization-mode
+      value: "Node,RBAC"
+    - name: feature-gates
+      value: "CRDValidationRatcheting=true"
+---
+apiVersion: kubeadm.k8s.io/v1beta3
+kind: ClusterConfiguration
+clusterName: edge
+kubernetesVersion: v1.32.10
+controlPlaneEndpoint: edge.k8s.example.com:6443
+networking:
+  podSubnet: 10.245.0.0/16
+  serviceSubnet: 10.97.0.0/12
+controllerManager:
+  extraArgs:
+    feature-gates: "JobManagedBy=true"
+    node-cidr-mask-size: "25"

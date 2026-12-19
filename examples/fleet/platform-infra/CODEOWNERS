@@ -1,0 +1,4 @@
+# The last matching line wins.
+* @acme/platform
+/terraform/data/ @acme/data
+/k8s/ @acme/platform @acme/sre

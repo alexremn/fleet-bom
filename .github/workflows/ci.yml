@@ -1,0 +1,75 @@
+name: ci
+# Pull requests only: a pull request must be up to date with main before it can
+# merge, so main is not re-tested.
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+# A new push to a pull request cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # setup-go sets GOTOOLCHAIN=local, so the installed Go must satisfy the
+      # patch release in go.mod: check-latest, here and in the jobs below.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26"
+          check-latest: true
+      - name: build
+        run: go build ./...
+      - name: vet
+        run: go vet ./...
+      - name: test
+        run: go test -race ./...
+      - name: mod tidy check
+        run: go mod tidy && git diff --exit-code go.mod go.sum
+      - name: spdx check
+        run: sh scripts/check_spdx.sh
+      - name: govulncheck
+        # The same version as GOVULNCHECK in the Makefile.
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26"
+          check-latest: true
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0 # the same as LINT_IMAGE in the Makefile
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26"
+          check-latest: true
+      - name: scan the example fleet
+        id: fleet
+        continue-on-error: true
+        uses: ./action
+        with:
+          paths: |
+            examples/fleet/ledger-batch
+            examples/fleet/payments-api
+            examples/fleet/platform-infra
+            examples/fleet/web-frontend
+          fail-on: critical
+          # The findings are expected; they are not problems of the pull request.
+          annotations: "false"
+      - name: check that the action reported matches
+        env:
+          EXIT_CODE: ${{ steps.fleet.outputs.exit-code }}
+        run: |
+          echo "exit code: $EXIT_CODE"
+          test "$EXIT_CODE" = 2

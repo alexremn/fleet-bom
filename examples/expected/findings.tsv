@@ -1,0 +1,37 @@
+rule	match	severity	repo	file	line contains
+NODE-26-JSON-PARSE	confirmed	critical	payments-api	Dockerfile	FROM node:${NODE_VERSION}-alpine
+NODE-26-JSON-PARSE	possible	critical	payments-api	Dockerfile	FROM node:26-alpine
+NODE-26-JSON-PARSE	confirmed	critical	payments-api	.nvmrc	26.1.0
+NODE-26-JSON-PARSE	possible	critical	payments-api	package.json	>=26.0.0 <27
+NODE-26-JSON-PARSE	confirmed	critical	payments-api	.github/workflows/ci.yml	"26.14.0"
+NODE-26-JSON-PARSE	possible	critical	payments-api	.github/workflows/ci.yml	"26.x"
+NODE-26-JSON-PARSE	confirmed	critical	payments-api	deploy/chart/values.yaml	tag: "26.14.1"
+NODE-26-JSON-PARSE	confirmed	critical	payments-api	deploy/chart/templates/deployment.yaml	image: node:26.2.0-alpine
+NODE-26-JSON-PARSE	confirmed	critical	web-frontend	docker/Dockerfile	nodejs=26.3.0-r0
+NODE-26-JSON-PARSE	possible	critical	web-frontend	.github/workflows/test.yml	node-version: lts/*
+NODE-26-JSON-PARSE	possible	critical	platform-infra	terraform/services/lambda.tf	nodejs26.x
+NODE-26-JSON-PARSE	confirmed	critical	platform-infra	terraform/services/ecs.tf	node:26.9.0-slim
+NODE-26-JSON-PARSE	confirmed	critical	platform-infra	k8s/apps/report-cron.yaml	image: node:26.0.0
+GHA-DEPRECATED-NODE	confirmed	high	payments-api	.github/workflows/ci.yml	actions/checkout@11bd7190
+GHA-DEPRECATED-NODE	confirmed	high	payments-api	.github/workflows/ci.yml	docker/build-push-action@v6
+GHA-DEPRECATED-NODE	confirmed	high	web-frontend	.github/workflows/test.yml	actions/cache@v4
+GHA-DEPRECATED-NODE	confirmed	high	web-frontend	.github/workflows/test.yml	actions/setup-node@v4
+GHA-DEPRECATED-NODE	confirmed	high	platform-infra	.github/workflows/plan.yml	hashicorp/setup-terraform@v3
+K8S-1.38-REMOVED-GATES	confirmed	high	platform-infra	terraform/eks/main.tf	NodeSwap=true
+K8S-1.38-REMOVED-GATES	confirmed	high	platform-infra	terraform/eks/main.tf	KubeletTracing=false
+K8S-1.38-REMOVED-GATES	confirmed	high	platform-infra	k8s/control-plane/kube-apiserver.yaml	DynamicResourceAllocation=true
+K8S-1.38-REMOVED-GATES	confirmed	high	platform-infra	k8s/control-plane/kube-apiserver.yaml	ServiceAccountTokenJTI=true
+K8S-1.38-REMOVED-GATES	confirmed	high	platform-infra	k8s/control-plane/kube-controller-manager.yaml	SeparateTaintEvictionController=true
+K8S-1.38-REMOVED-GATES	confirmed	high	platform-infra	k8s/nodes/kubelet-config.yaml	InPlacePodVerticalScaling: true
+K8S-1.38-REMOVED-GATES	confirmed	high	platform-infra	k8s/kubeadm/cluster.yaml	CRDValidationRatcheting=true
+K8S-1.38-REMOVED-GATES	confirmed	high	platform-infra	k8s/kubeadm/cluster.yaml	JobManagedBy=true
+EKS-EOL-VERSIONS	confirmed	high	platform-infra	terraform/eks/main.tf	var.cluster_version
+EKS-EOL-VERSIONS	confirmed	medium	platform-infra	terraform/eks/main.tf	"1.33"
+EKS-EOL-VERSIONS	confirmed	medium	platform-infra	live/prod/eks/terragrunt.hcl	"1.32"
+PHP-8.2-EOL	confirmed	medium	web-frontend	docker/Dockerfile	FROM php:8.2-fpm-alpine
+PHP-8.2-EOL	possible	medium	web-frontend	composer.json	"php": "^8.2"
+PHP-8.2-EOL	confirmed	medium	web-frontend	composer.json	"php": "8.2.27"
+PHP-8.2-EOL	confirmed	medium	web-frontend	.tool-versions	php 8.2.27
+PHP-8.2-EOL	confirmed	high	web-frontend	.github/workflows/test.yml	"8.1"
+PHP-8.2-EOL	confirmed	medium	web-frontend	.github/workflows/test.yml	"8.2"
+PHP-8.2-EOL	confirmed	high	web-frontend	docs/examples/Dockerfile	FROM php:8.1-apache

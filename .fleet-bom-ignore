@@ -1,0 +1,4 @@
+# What fleet-bom leaves out when it scans its own repository: sample repositories
+# and test data are full of outdated versions on purpose.
+/examples/
+**/testdata/

@@ -1,0 +1,45 @@
+schema_version: 1
+rules:
+  - id: K8S-1.38-REMOVED-GATES
+    title: Feature gates removed in Kubernetes 1.38
+    severity: high
+    category: feature-gate
+    matchers:
+      - kind: k8s-feature-gate
+        names:
+          - AggregatedDiscoveryRemoveBetaType
+          - AllowOverwriteTerminationGracePeriodSeconds
+          - CRDValidationRatcheting
+          - CustomResourceFieldSelectors
+          - DisableAllocatorDualWrite
+          - DynamicResourceAllocation
+          - ExecProbeTimeout
+          - InPlacePodVerticalScaling
+          - JobManagedBy
+          - KubeletTracing
+          - MatchLabelKeysInPodAffinity
+          - MultiCIDRServiceAllocator
+          - NFTablesProxyMode
+          - NodeSwap
+          - PodGroupPreemptionPolicy
+          - PodSchedulingReadiness
+          - PreferSameTrafficDistribution
+          - RecoverVolumeExpansionFailure
+          - RecursiveReadOnlyMounts
+          - RelaxedEnvironmentVariableValidation
+          - SeparateTaintEvictionController
+          - ServiceAccountTokenJTI
+          - ServiceAccountTokenNodeBinding
+          - ServiceAccountTokenNodeBindingValidation
+          - ServiceAccountTokenPodNodeInfo
+          - SupplementalGroupsPolicy
+          - SystemdWatchdog
+          - WinDSR
+          - WinOverlay
+          - WindowsHostNetwork
+    remediation: >-
+      Remove these gates from every --feature-gates flag and featureGates map before upgrading to
+      Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate
+      is set to true or to false.
+    references:
+      - https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md

@@ -1,0 +1,993 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "fleet-bom",
+    "version": "dev"
+  },
+  "command": "scan",
+  "summary": {
+    "repos": 4,
+    "files": 45,
+    "components": 90,
+    "findings": 36,
+    "confirmed": 30,
+    "possible": 6,
+    "by_severity": {
+      "critical": 13,
+      "high": 16,
+      "medium": 7,
+      "low": 0
+    },
+    "complete": true
+  },
+  "findings": [
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "payments-api",
+      "file": ".github/workflows/ci.yml",
+      "line": 22,
+      "kind": "runtime",
+      "name": "node",
+      "qualified": "",
+      "version": "26.14.0",
+      "raw": "26.14.0",
+      "via": "matrix.node",
+      "source": "github-actions",
+      "owners": [
+        "@acme/platform",
+        "@acme/payments"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "possible",
+      "reason": "\"26.x\" can resolve to versions inside and outside the selected range",
+      "note": "",
+      "repo": "payments-api",
+      "file": ".github/workflows/ci.yml",
+      "line": 22,
+      "kind": "runtime",
+      "name": "node",
+      "qualified": "",
+      "version": "26.x",
+      "raw": "26.x",
+      "via": "matrix.node",
+      "source": "github-actions",
+      "owners": [
+        "@acme/platform",
+        "@acme/payments"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "payments-api",
+      "file": ".nvmrc",
+      "line": 1,
+      "kind": "runtime",
+      "name": "node",
+      "qualified": "",
+      "version": "26.1.0",
+      "raw": "26.1.0",
+      "via": "",
+      "source": "manifest",
+      "owners": [
+        "@acme/payments"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "payments-api",
+      "file": "Dockerfile",
+      "line": 3,
+      "kind": "image",
+      "name": "node",
+      "qualified": "docker.io/library/node",
+      "version": "26.1.0-alpine",
+      "raw": "node:${NODE_VERSION}-alpine",
+      "via": "ARG NODE_VERSION",
+      "source": "dockerfile",
+      "owners": [
+        "@acme/payments"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "possible",
+      "reason": "\"26-alpine\" can resolve to versions inside and outside the selected range",
+      "note": "",
+      "repo": "payments-api",
+      "file": "Dockerfile",
+      "line": 11,
+      "kind": "image",
+      "name": "node",
+      "qualified": "docker.io/library/node",
+      "version": "26-alpine",
+      "raw": "node:26-alpine",
+      "via": "",
+      "source": "dockerfile",
+      "owners": [
+        "@acme/payments"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "payments-api",
+      "file": "deploy/chart/templates/deployment.yaml",
+      "line": 92,
+      "kind": "image",
+      "name": "node",
+      "qualified": "docker.io/library/node",
+      "version": "26.2.0-alpine",
+      "raw": "node:26.2.0-alpine",
+      "via": "",
+      "source": "helm",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "payments-api",
+      "file": "deploy/chart/values.yaml",
+      "line": 18,
+      "kind": "image",
+      "name": "node",
+      "qualified": "docker.io/library/node",
+      "version": "26.14.1",
+      "raw": "node:26.14.1",
+      "via": "",
+      "source": "helm",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "possible",
+      "reason": "\"\u003e=26.0.0 \u003c27\" can resolve to versions inside and outside the selected range",
+      "note": "",
+      "repo": "payments-api",
+      "file": "package.json",
+      "line": 9,
+      "kind": "runtime",
+      "name": "node",
+      "qualified": "",
+      "version": "\u003e=26.0.0 \u003c27",
+      "raw": "\u003e=26.0.0 \u003c27",
+      "via": "",
+      "source": "manifest",
+      "owners": [
+        "@acme/payments"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "k8s/apps/report-cron.yaml",
+      "line": 25,
+      "kind": "image",
+      "name": "node",
+      "qualified": "docker.io/library/node",
+      "version": "26.0.0",
+      "raw": "node:26.0.0",
+      "via": "",
+      "source": "kubernetes",
+      "owners": [
+        "@acme/platform",
+        "@acme/sre"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "terraform/services/ecs.tf",
+      "line": 18,
+      "kind": "image",
+      "name": "node",
+      "qualified": "docker.io/library/node",
+      "version": "26.9.0-slim",
+      "raw": "node:26.9.0-slim",
+      "via": "",
+      "source": "terraform",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "possible",
+      "reason": "\"26\" can resolve to versions inside and outside the selected range",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "terraform/services/lambda.tf",
+      "line": 5,
+      "kind": "runtime",
+      "name": "node",
+      "qualified": "",
+      "version": "26",
+      "raw": "nodejs26.x",
+      "via": "lambda runtime",
+      "source": "terraform",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "possible",
+      "reason": "version unknown: \"lts/*\" is an alias, not a pinned version",
+      "note": "",
+      "repo": "web-frontend",
+      "file": ".github/workflows/test.yml",
+      "line": 39,
+      "kind": "runtime",
+      "name": "node",
+      "qualified": "",
+      "version": "lts/*",
+      "raw": "lts/*",
+      "via": "",
+      "source": "github-actions",
+      "owners": [
+        "@acme/web"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "web-frontend",
+      "file": "docker/Dockerfile",
+      "line": 11,
+      "kind": "runtime",
+      "name": "node",
+      "qualified": "",
+      "version": "26.3.0-r0",
+      "raw": "nodejs=26.3.0-r0",
+      "via": "apk add",
+      "source": "dockerfile",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+        "https://www.cve.org/CVERecord?id=CVE-2026-143945"
+      ]
+    },
+    {
+      "rule_id": "EKS-EOL-VERSIONS",
+      "title": "Amazon EKS Kubernetes version out of standard support",
+      "severity": "high",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "every version \"1.31\" can resolve to is selected",
+      "note": "Out of support: extended support for 1.31 ended on 2026-11-26. AWS upgrades such control planes automatically.",
+      "repo": "platform-infra",
+      "file": "terraform/eks/main.tf",
+      "line": 5,
+      "kind": "platform",
+      "name": "eks",
+      "qualified": "",
+      "version": "1.31",
+      "raw": "var.cluster_version",
+      "via": "var.cluster_version",
+      "source": "terraform",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.",
+      "references": [
+        "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+      ]
+    },
+    {
+      "rule_id": "GHA-DEPRECATED-NODE",
+      "title": "GitHub Actions that run on Node.js 20 or older",
+      "severity": "high",
+      "category": "deprecation",
+      "match": "confirmed",
+      "reason": "",
+      "note": "First major on Node.js 24: v5.",
+      "repo": "payments-api",
+      "file": ".github/workflows/ci.yml",
+      "line": 37,
+      "kind": "gha-action",
+      "name": "actions/checkout",
+      "qualified": "",
+      "version": "11bd71901bbe5b1630ceea73d27597364c9af683",
+      "raw": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "via": "version from the comment after the pinned commit",
+      "source": "github-actions",
+      "owners": [
+        "@acme/platform",
+        "@acme/payments"
+      ],
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "references": [
+        "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "rule_id": "GHA-DEPRECATED-NODE",
+      "title": "GitHub Actions that run on Node.js 20 or older",
+      "severity": "high",
+      "category": "deprecation",
+      "match": "confirmed",
+      "reason": "every version \"v6\" can resolve to is selected",
+      "note": "First major on Node.js 24: v7.",
+      "repo": "payments-api",
+      "file": ".github/workflows/ci.yml",
+      "line": 69,
+      "kind": "gha-action",
+      "name": "docker/build-push-action",
+      "qualified": "",
+      "version": "v6",
+      "raw": "docker/build-push-action@v6",
+      "via": "",
+      "source": "github-actions",
+      "owners": [
+        "@acme/platform",
+        "@acme/payments"
+      ],
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "references": [
+        "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "rule_id": "GHA-DEPRECATED-NODE",
+      "title": "GitHub Actions that run on Node.js 20 or older",
+      "severity": "high",
+      "category": "deprecation",
+      "match": "confirmed",
+      "reason": "every version \"v3\" can resolve to is selected",
+      "note": "First major on Node.js 24: v4.",
+      "repo": "platform-infra",
+      "file": ".github/workflows/plan.yml",
+      "line": 24,
+      "kind": "gha-action",
+      "name": "hashicorp/setup-terraform",
+      "qualified": "",
+      "version": "v3",
+      "raw": "hashicorp/setup-terraform@v3",
+      "via": "",
+      "source": "github-actions",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "references": [
+        "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "rule_id": "GHA-DEPRECATED-NODE",
+      "title": "GitHub Actions that run on Node.js 20 or older",
+      "severity": "high",
+      "category": "deprecation",
+      "match": "confirmed",
+      "reason": "every version \"v4\" can resolve to is selected",
+      "note": "First major on Node.js 24: v5.",
+      "repo": "web-frontend",
+      "file": ".github/workflows/test.yml",
+      "line": 25,
+      "kind": "gha-action",
+      "name": "actions/cache",
+      "qualified": "",
+      "version": "v4",
+      "raw": "actions/cache@v4",
+      "via": "",
+      "source": "github-actions",
+      "owners": [
+        "@acme/web"
+      ],
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "references": [
+        "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "rule_id": "GHA-DEPRECATED-NODE",
+      "title": "GitHub Actions that run on Node.js 20 or older",
+      "severity": "high",
+      "category": "deprecation",
+      "match": "confirmed",
+      "reason": "every version \"v4\" can resolve to is selected",
+      "note": "First major on Node.js 24: v5.",
+      "repo": "web-frontend",
+      "file": ".github/workflows/test.yml",
+      "line": 37,
+      "kind": "gha-action",
+      "name": "actions/setup-node",
+      "qualified": "",
+      "version": "v4",
+      "raw": "actions/setup-node@v4",
+      "via": "",
+      "source": "github-actions",
+      "owners": [
+        "@acme/web"
+      ],
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "references": [
+        "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "rule_id": "K8S-1.38-REMOVED-GATES",
+      "title": "Feature gates removed in Kubernetes 1.38",
+      "severity": "high",
+      "category": "feature-gate",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "k8s/control-plane/kube-apiserver.yaml",
+      "line": 26,
+      "kind": "k8s-feature-gate",
+      "name": "DynamicResourceAllocation",
+      "qualified": "",
+      "version": "",
+      "raw": "DynamicResourceAllocation=true",
+      "via": "--feature-gates flag",
+      "source": "kubernetes",
+      "owners": [
+        "@acme/platform",
+        "@acme/sre"
+      ],
+      "remediation": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.",
+      "references": [
+        "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+      ]
+    },
+    {
+      "rule_id": "K8S-1.38-REMOVED-GATES",
+      "title": "Feature gates removed in Kubernetes 1.38",
+      "severity": "high",
+      "category": "feature-gate",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "k8s/control-plane/kube-apiserver.yaml",
+      "line": 26,
+      "kind": "k8s-feature-gate",
+      "name": "ServiceAccountTokenJTI",
+      "qualified": "",
+      "version": "",
+      "raw": "ServiceAccountTokenJTI=true",
+      "via": "--feature-gates flag",
+      "source": "kubernetes",
+      "owners": [
+        "@acme/platform",
+        "@acme/sre"
+      ],
+      "remediation": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.",
+      "references": [
+        "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+      ]
+    },
+    {
+      "rule_id": "K8S-1.38-REMOVED-GATES",
+      "title": "Feature gates removed in Kubernetes 1.38",
+      "severity": "high",
+      "category": "feature-gate",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "k8s/control-plane/kube-controller-manager.yaml",
+      "line": 23,
+      "kind": "k8s-feature-gate",
+      "name": "SeparateTaintEvictionController",
+      "qualified": "",
+      "version": "",
+      "raw": "SeparateTaintEvictionController=true",
+      "via": "--feature-gates flag",
+      "source": "kubernetes",
+      "owners": [
+        "@acme/platform",
+        "@acme/sre"
+      ],
+      "remediation": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.",
+      "references": [
+        "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+      ]
+    },
+    {
+      "rule_id": "K8S-1.38-REMOVED-GATES",
+      "title": "Feature gates removed in Kubernetes 1.38",
+      "severity": "high",
+      "category": "feature-gate",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "k8s/kubeadm/cluster.yaml",
+      "line": 16,
+      "kind": "k8s-feature-gate",
+      "name": "CRDValidationRatcheting",
+      "qualified": "",
+      "version": "",
+      "raw": "CRDValidationRatcheting=true",
+      "via": "feature-gates argument",
+      "source": "kubernetes",
+      "owners": [
+        "@acme/platform",
+        "@acme/sre"
+      ],
+      "remediation": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.",
+      "references": [
+        "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+      ]
+    },
+    {
+      "rule_id": "K8S-1.38-REMOVED-GATES",
+      "title": "Feature gates removed in Kubernetes 1.38",
+      "severity": "high",
+      "category": "feature-gate",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "k8s/kubeadm/cluster.yaml",
+      "line": 28,
+      "kind": "k8s-feature-gate",
+      "name": "JobManagedBy",
+      "qualified": "",
+      "version": "",
+      "raw": "JobManagedBy=true",
+      "via": "feature-gates argument",
+      "source": "kubernetes",
+      "owners": [
+        "@acme/platform",
+        "@acme/sre"
+      ],
+      "remediation": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.",
+      "references": [
+        "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+      ]
+    },
+    {
+      "rule_id": "K8S-1.38-REMOVED-GATES",
+      "title": "Feature gates removed in Kubernetes 1.38",
+      "severity": "high",
+      "category": "feature-gate",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "k8s/nodes/kubelet-config.yaml",
+      "line": 17,
+      "kind": "k8s-feature-gate",
+      "name": "InPlacePodVerticalScaling",
+      "qualified": "",
+      "version": "",
+      "raw": "InPlacePodVerticalScaling=true",
+      "via": "featureGates map",
+      "source": "kubernetes",
+      "owners": [
+        "@acme/platform",
+        "@acme/sre"
+      ],
+      "remediation": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.",
+      "references": [
+        "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+      ]
+    },
+    {
+      "rule_id": "K8S-1.38-REMOVED-GATES",
+      "title": "Feature gates removed in Kubernetes 1.38",
+      "severity": "high",
+      "category": "feature-gate",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "terraform/eks/main.tf",
+      "line": 32,
+      "kind": "k8s-feature-gate",
+      "name": "KubeletTracing",
+      "qualified": "",
+      "version": "",
+      "raw": "KubeletTracing=false",
+      "via": "--feature-gates flag",
+      "source": "terraform",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.",
+      "references": [
+        "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+      ]
+    },
+    {
+      "rule_id": "K8S-1.38-REMOVED-GATES",
+      "title": "Feature gates removed in Kubernetes 1.38",
+      "severity": "high",
+      "category": "feature-gate",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "platform-infra",
+      "file": "terraform/eks/main.tf",
+      "line": 32,
+      "kind": "k8s-feature-gate",
+      "name": "NodeSwap",
+      "qualified": "",
+      "version": "",
+      "raw": "NodeSwap=true",
+      "via": "--feature-gates flag",
+      "source": "terraform",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.",
+      "references": [
+        "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 reaches end of life on 2026-12-31",
+      "severity": "high",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "every version \"8.1\" can resolve to is selected",
+      "note": "Already end of life, no security fixes (8.1 ended on 2025-12-31).",
+      "repo": "web-frontend",
+      "file": ".github/workflows/test.yml",
+      "line": 17,
+      "kind": "runtime",
+      "name": "php",
+      "qualified": "",
+      "version": "8.1",
+      "raw": "8.1",
+      "via": "matrix.php",
+      "source": "github-actions",
+      "owners": [
+        "@acme/web"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 reaches end of life on 2026-12-31",
+      "severity": "high",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "every version \"8.1-apache\" can resolve to is selected",
+      "note": "Already end of life, no security fixes (8.1 ended on 2025-12-31).",
+      "repo": "web-frontend",
+      "file": "docs/examples/Dockerfile",
+      "line": 2,
+      "kind": "image",
+      "name": "php",
+      "qualified": "docker.io/library/php",
+      "version": "8.1-apache",
+      "raw": "php:8.1-apache",
+      "via": "",
+      "source": "dockerfile",
+      "owners": [],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "EKS-EOL-VERSIONS",
+      "title": "Amazon EKS Kubernetes version out of standard support",
+      "severity": "medium",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "every version \"1.32\" can resolve to is selected",
+      "note": "In extended support, billed per cluster-hour. Extended support ends on 2027-03-23 for 1.32, 2027-07-29 for 1.33 and 2027-12-02 for 1.34.",
+      "repo": "platform-infra",
+      "file": "live/prod/eks/terragrunt.hcl",
+      "line": 27,
+      "kind": "platform",
+      "name": "eks",
+      "qualified": "",
+      "version": "1.32",
+      "raw": "1.32",
+      "via": "",
+      "source": "terragrunt",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.",
+      "references": [
+        "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+      ]
+    },
+    {
+      "rule_id": "EKS-EOL-VERSIONS",
+      "title": "Amazon EKS Kubernetes version out of standard support",
+      "severity": "medium",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "every version \"1.33\" can resolve to is selected",
+      "note": "In extended support, billed per cluster-hour. Extended support ends on 2027-03-23 for 1.32, 2027-07-29 for 1.33 and 2027-12-02 for 1.34.",
+      "repo": "platform-infra",
+      "file": "terraform/eks/main.tf",
+      "line": 63,
+      "kind": "platform",
+      "name": "eks",
+      "qualified": "",
+      "version": "1.33",
+      "raw": "1.33",
+      "via": "",
+      "source": "terraform",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.",
+      "references": [
+        "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 reaches end of life on 2026-12-31",
+      "severity": "medium",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "every version \"8.2\" can resolve to is selected",
+      "note": "Security support ends on 2026-12-31.",
+      "repo": "web-frontend",
+      "file": ".github/workflows/test.yml",
+      "line": 17,
+      "kind": "runtime",
+      "name": "php",
+      "qualified": "",
+      "version": "8.2",
+      "raw": "8.2",
+      "via": "matrix.php",
+      "source": "github-actions",
+      "owners": [
+        "@acme/web"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 reaches end of life on 2026-12-31",
+      "severity": "medium",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "",
+      "note": "Security support ends on 2026-12-31.",
+      "repo": "web-frontend",
+      "file": ".tool-versions",
+      "line": 1,
+      "kind": "runtime",
+      "name": "php",
+      "qualified": "",
+      "version": "8.2.27",
+      "raw": "8.2.27",
+      "via": "",
+      "source": "manifest",
+      "owners": [
+        "@acme/web"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 reaches end of life on 2026-12-31",
+      "severity": "medium",
+      "category": "eol",
+      "match": "possible",
+      "reason": "\"^8.2\" can resolve to versions inside and outside the selected range",
+      "note": "Security support ends on 2026-12-31.",
+      "repo": "web-frontend",
+      "file": "composer.json",
+      "line": 7,
+      "kind": "runtime",
+      "name": "php",
+      "qualified": "",
+      "version": "^8.2",
+      "raw": "^8.2",
+      "via": "",
+      "source": "manifest",
+      "owners": [
+        "@acme/web-leads"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 reaches end of life on 2026-12-31",
+      "severity": "medium",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "",
+      "note": "Security support ends on 2026-12-31.",
+      "repo": "web-frontend",
+      "file": "composer.json",
+      "line": 32,
+      "kind": "runtime",
+      "name": "php",
+      "qualified": "",
+      "version": "8.2.27",
+      "raw": "8.2.27",
+      "via": "config.platform",
+      "source": "manifest",
+      "owners": [
+        "@acme/web-leads"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 reaches end of life on 2026-12-31",
+      "severity": "medium",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "every version \"8.2-fpm-alpine\" can resolve to is selected",
+      "note": "Security support ends on 2026-12-31.",
+      "repo": "web-frontend",
+      "file": "docker/Dockerfile",
+      "line": 9,
+      "kind": "image",
+      "name": "php",
+      "qualified": "docker.io/library/php",
+      "version": "8.2-fpm-alpine",
+      "raw": "php:8.2-fpm-alpine",
+      "via": "",
+      "source": "dockerfile",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    }
+  ],
+  "warnings": [],
+  "notes": [
+    {
+      "code": "unresolved",
+      "repo": "web-frontend",
+      "file": "docker/Dockerfile",
+      "line": 12,
+      "message": "packages \"$PHPIZE_DEPS\" of apk add are not resolved"
+    }
+  ]
+}

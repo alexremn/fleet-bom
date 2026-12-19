@@ -1,0 +1,1746 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "fleet-bom",
+          "version": "dev",
+          "informationUri": "https://github.com/alexremn/fleet-bom",
+          "rules": [
+            {
+              "id": "EKS-EOL-VERSIONS",
+              "name": "EKS-EOL-VERSIONS",
+              "shortDescription": {
+                "text": "Amazon EKS Kubernetes version out of standard support"
+              },
+              "fullDescription": {
+                "text": "Amazon EKS Kubernetes version out of standard support"
+              },
+              "help": {
+                "text": "Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.\nhttps://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+              },
+              "helpUri": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            },
+            {
+              "id": "GHA-DEPRECATED-NODE",
+              "name": "GHA-DEPRECATED-NODE",
+              "shortDescription": {
+                "text": "GitHub Actions that run on Node.js 20 or older"
+              },
+              "fullDescription": {
+                "text": "GitHub Actions that run on Node.js 20 or older"
+              },
+              "help": {
+                "text": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.\nhttps://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+              },
+              "helpUri": "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "deprecation"
+                ]
+              }
+            },
+            {
+              "id": "K8S-1.38-REMOVED-GATES",
+              "name": "K8S-1.38-REMOVED-GATES",
+              "shortDescription": {
+                "text": "Feature gates removed in Kubernetes 1.38"
+              },
+              "fullDescription": {
+                "text": "Feature gates removed in Kubernetes 1.38"
+              },
+              "help": {
+                "text": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.\nhttps://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+              },
+              "helpUri": "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "feature-gate"
+                ]
+              }
+            },
+            {
+              "id": "NODE-26-JSON-PARSE",
+              "name": "NODE-26-JSON-PARSE",
+              "shortDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)"
+              },
+              "fullDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)"
+              },
+              "help": {
+                "text": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.\nhttps://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability\nhttps://www.cve.org/CVERecord?id=CVE-2026-143945"
+              },
+              "helpUri": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cve",
+                  "security"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "PHP-8.2-EOL",
+              "name": "PHP-8.2-EOL",
+              "shortDescription": {
+                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+              },
+              "fullDescription": {
+                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+              },
+              "help": {
+                "text": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).\nhttps://www.php.net/supported-versions.php"
+              },
+              "helpUri": "https://www.php.net/supported-versions.php",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "fleet-bom/ledger-batch/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "results": [],
+      "properties": {
+        "repository": "ledger-batch"
+      }
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "fleet-bom",
+          "version": "dev",
+          "informationUri": "https://github.com/alexremn/fleet-bom",
+          "rules": [
+            {
+              "id": "EKS-EOL-VERSIONS",
+              "name": "EKS-EOL-VERSIONS",
+              "shortDescription": {
+                "text": "Amazon EKS Kubernetes version out of standard support"
+              },
+              "fullDescription": {
+                "text": "Amazon EKS Kubernetes version out of standard support"
+              },
+              "help": {
+                "text": "Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.\nhttps://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+              },
+              "helpUri": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            },
+            {
+              "id": "GHA-DEPRECATED-NODE",
+              "name": "GHA-DEPRECATED-NODE",
+              "shortDescription": {
+                "text": "GitHub Actions that run on Node.js 20 or older"
+              },
+              "fullDescription": {
+                "text": "GitHub Actions that run on Node.js 20 or older"
+              },
+              "help": {
+                "text": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.\nhttps://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+              },
+              "helpUri": "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "deprecation"
+                ]
+              }
+            },
+            {
+              "id": "K8S-1.38-REMOVED-GATES",
+              "name": "K8S-1.38-REMOVED-GATES",
+              "shortDescription": {
+                "text": "Feature gates removed in Kubernetes 1.38"
+              },
+              "fullDescription": {
+                "text": "Feature gates removed in Kubernetes 1.38"
+              },
+              "help": {
+                "text": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.\nhttps://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+              },
+              "helpUri": "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "feature-gate"
+                ]
+              }
+            },
+            {
+              "id": "NODE-26-JSON-PARSE",
+              "name": "NODE-26-JSON-PARSE",
+              "shortDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)"
+              },
+              "fullDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)"
+              },
+              "help": {
+                "text": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.\nhttps://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability\nhttps://www.cve.org/CVERecord?id=CVE-2026-143945"
+              },
+              "helpUri": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cve",
+                  "security"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "PHP-8.2-EOL",
+              "name": "PHP-8.2-EOL",
+              "shortDescription": {
+                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+              },
+              "fullDescription": {
+                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+              },
+              "help": {
+                "text": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).\nhttps://www.php.net/supported-versions.php"
+              },
+              "helpUri": "https://www.php.net/supported-versions.php",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "fleet-bom/payments-api/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "runtime node 26.14.0 matches NODE-26-JSON-PARSE (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "69f7b790ed34884c:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/payments"
+            ],
+            "kind": "runtime",
+            "name": "node",
+            "version": "26.14.0"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "runtime node 26.x matches NODE-26-JSON-PARSE (possible); \"26.x\" can resolve to versions inside and outside the selected range"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "bad294ae6684f9e3:1"
+          },
+          "properties": {
+            "match": "possible",
+            "owners": [
+              "@acme/platform",
+              "@acme/payments"
+            ],
+            "kind": "runtime",
+            "name": "node",
+            "version": "26.x"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "runtime node 26.1.0 matches NODE-26-JSON-PARSE (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".nvmrc",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "a07c77123d26f4e8:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/payments"
+            ],
+            "kind": "runtime",
+            "name": "node",
+            "version": "26.1.0"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "image node 26.1.0-alpine matches NODE-26-JSON-PARSE (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "cd2fbfe038e79956:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/payments"
+            ],
+            "kind": "image",
+            "name": "node",
+            "version": "26.1.0-alpine"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "image node 26-alpine matches NODE-26-JSON-PARSE (possible); \"26-alpine\" can resolve to versions inside and outside the selected range"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7ace678fb5dd745a:1"
+          },
+          "properties": {
+            "match": "possible",
+            "owners": [
+              "@acme/payments"
+            ],
+            "kind": "image",
+            "name": "node",
+            "version": "26-alpine"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "image node 26.2.0-alpine matches NODE-26-JSON-PARSE (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "deploy/chart/templates/deployment.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 92
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "109b7574e630206a:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "image",
+            "name": "node",
+            "version": "26.2.0-alpine"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "image node 26.14.1 matches NODE-26-JSON-PARSE (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "deploy/chart/values.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "c71a14e9f3a0d88c:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "image",
+            "name": "node",
+            "version": "26.14.1"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "runtime node \u003e=26.0.0 \u003c27 matches NODE-26-JSON-PARSE (possible); \"\u003e=26.0.0 \u003c27\" can resolve to versions inside and outside the selected range"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "44742c1d9b1cd4a2:1"
+          },
+          "properties": {
+            "match": "possible",
+            "owners": [
+              "@acme/payments"
+            ],
+            "kind": "runtime",
+            "name": "node",
+            "version": "\u003e=26.0.0 \u003c27"
+          }
+        },
+        {
+          "ruleId": "GHA-DEPRECATED-NODE",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "gha-action actions/checkout 11bd71901bbe5b1630ceea73d27597364c9af683 matches GHA-DEPRECATED-NODE (confirmed); First major on Node.js 24: v5."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "8b166846975c1e74:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/payments"
+            ],
+            "kind": "gha-action",
+            "name": "actions/checkout",
+            "version": "11bd71901bbe5b1630ceea73d27597364c9af683"
+          }
+        },
+        {
+          "ruleId": "GHA-DEPRECATED-NODE",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "gha-action docker/build-push-action v6 matches GHA-DEPRECATED-NODE (confirmed); First major on Node.js 24: v7.; every version \"v6\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 69
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "cb8c0fc2bef33bc1:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/payments"
+            ],
+            "kind": "gha-action",
+            "name": "docker/build-push-action",
+            "version": "v6"
+          }
+        }
+      ],
+      "properties": {
+        "repository": "payments-api"
+      }
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "fleet-bom",
+          "version": "dev",
+          "informationUri": "https://github.com/alexremn/fleet-bom",
+          "rules": [
+            {
+              "id": "EKS-EOL-VERSIONS",
+              "name": "EKS-EOL-VERSIONS",
+              "shortDescription": {
+                "text": "Amazon EKS Kubernetes version out of standard support"
+              },
+              "fullDescription": {
+                "text": "Amazon EKS Kubernetes version out of standard support"
+              },
+              "help": {
+                "text": "Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.\nhttps://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+              },
+              "helpUri": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            },
+            {
+              "id": "GHA-DEPRECATED-NODE",
+              "name": "GHA-DEPRECATED-NODE",
+              "shortDescription": {
+                "text": "GitHub Actions that run on Node.js 20 or older"
+              },
+              "fullDescription": {
+                "text": "GitHub Actions that run on Node.js 20 or older"
+              },
+              "help": {
+                "text": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.\nhttps://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+              },
+              "helpUri": "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "deprecation"
+                ]
+              }
+            },
+            {
+              "id": "K8S-1.38-REMOVED-GATES",
+              "name": "K8S-1.38-REMOVED-GATES",
+              "shortDescription": {
+                "text": "Feature gates removed in Kubernetes 1.38"
+              },
+              "fullDescription": {
+                "text": "Feature gates removed in Kubernetes 1.38"
+              },
+              "help": {
+                "text": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.\nhttps://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+              },
+              "helpUri": "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "feature-gate"
+                ]
+              }
+            },
+            {
+              "id": "NODE-26-JSON-PARSE",
+              "name": "NODE-26-JSON-PARSE",
+              "shortDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)"
+              },
+              "fullDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)"
+              },
+              "help": {
+                "text": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.\nhttps://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability\nhttps://www.cve.org/CVERecord?id=CVE-2026-143945"
+              },
+              "helpUri": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cve",
+                  "security"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "PHP-8.2-EOL",
+              "name": "PHP-8.2-EOL",
+              "shortDescription": {
+                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+              },
+              "fullDescription": {
+                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+              },
+              "help": {
+                "text": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).\nhttps://www.php.net/supported-versions.php"
+              },
+              "helpUri": "https://www.php.net/supported-versions.php",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "fleet-bom/platform-infra/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "image node 26.0.0 matches NODE-26-JSON-PARSE (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "k8s/apps/report-cron.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "f99dd61c7b5f772c:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/sre"
+            ],
+            "kind": "image",
+            "name": "node",
+            "version": "26.0.0"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "image node 26.9.0-slim matches NODE-26-JSON-PARSE (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "terraform/services/ecs.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "6c25d8a329306445:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "image",
+            "name": "node",
+            "version": "26.9.0-slim"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "runtime node 26 matches NODE-26-JSON-PARSE (possible); \"26\" can resolve to versions inside and outside the selected range"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "terraform/services/lambda.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "52bb0c23a4b6812d:1"
+          },
+          "properties": {
+            "match": "possible",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "runtime",
+            "name": "node",
+            "version": "26"
+          }
+        },
+        {
+          "ruleId": "EKS-EOL-VERSIONS",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "platform eks 1.31 matches EKS-EOL-VERSIONS (confirmed); Out of support: extended support for 1.31 ended on 2026-11-26. AWS upgrades such control planes automatically.; every version \"1.31\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "terraform/eks/main.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "8428f695d00eff68:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "platform",
+            "name": "eks",
+            "version": "1.31"
+          }
+        },
+        {
+          "ruleId": "GHA-DEPRECATED-NODE",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "gha-action hashicorp/setup-terraform v3 matches GHA-DEPRECATED-NODE (confirmed); First major on Node.js 24: v4.; every version \"v3\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/plan.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "550716d0e297b341:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "gha-action",
+            "name": "hashicorp/setup-terraform",
+            "version": "v3"
+          }
+        },
+        {
+          "ruleId": "K8S-1.38-REMOVED-GATES",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "k8s-feature-gate DynamicResourceAllocation matches K8S-1.38-REMOVED-GATES (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "k8s/control-plane/kube-apiserver.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "c4da8b65589153b7:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/sre"
+            ],
+            "kind": "k8s-feature-gate",
+            "name": "DynamicResourceAllocation",
+            "version": ""
+          }
+        },
+        {
+          "ruleId": "K8S-1.38-REMOVED-GATES",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "k8s-feature-gate ServiceAccountTokenJTI matches K8S-1.38-REMOVED-GATES (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "k8s/control-plane/kube-apiserver.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "2f60f136549f6fb7:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/sre"
+            ],
+            "kind": "k8s-feature-gate",
+            "name": "ServiceAccountTokenJTI",
+            "version": ""
+          }
+        },
+        {
+          "ruleId": "K8S-1.38-REMOVED-GATES",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "k8s-feature-gate SeparateTaintEvictionController matches K8S-1.38-REMOVED-GATES (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "k8s/control-plane/kube-controller-manager.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "dc6bca0c9dcab3d0:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/sre"
+            ],
+            "kind": "k8s-feature-gate",
+            "name": "SeparateTaintEvictionController",
+            "version": ""
+          }
+        },
+        {
+          "ruleId": "K8S-1.38-REMOVED-GATES",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "k8s-feature-gate CRDValidationRatcheting matches K8S-1.38-REMOVED-GATES (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "k8s/kubeadm/cluster.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "f09030bf3bdf2c4b:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/sre"
+            ],
+            "kind": "k8s-feature-gate",
+            "name": "CRDValidationRatcheting",
+            "version": ""
+          }
+        },
+        {
+          "ruleId": "K8S-1.38-REMOVED-GATES",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "k8s-feature-gate JobManagedBy matches K8S-1.38-REMOVED-GATES (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "k8s/kubeadm/cluster.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "51d3afd863d3777f:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/sre"
+            ],
+            "kind": "k8s-feature-gate",
+            "name": "JobManagedBy",
+            "version": ""
+          }
+        },
+        {
+          "ruleId": "K8S-1.38-REMOVED-GATES",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "k8s-feature-gate InPlacePodVerticalScaling matches K8S-1.38-REMOVED-GATES (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "k8s/nodes/kubelet-config.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "d465be0d1af9045a:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform",
+              "@acme/sre"
+            ],
+            "kind": "k8s-feature-gate",
+            "name": "InPlacePodVerticalScaling",
+            "version": ""
+          }
+        },
+        {
+          "ruleId": "K8S-1.38-REMOVED-GATES",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "k8s-feature-gate KubeletTracing matches K8S-1.38-REMOVED-GATES (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "terraform/eks/main.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ce7fa3d5a6a8dbb6:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "k8s-feature-gate",
+            "name": "KubeletTracing",
+            "version": ""
+          }
+        },
+        {
+          "ruleId": "K8S-1.38-REMOVED-GATES",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "k8s-feature-gate NodeSwap matches K8S-1.38-REMOVED-GATES (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "terraform/eks/main.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "138548e880fd4c97:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "k8s-feature-gate",
+            "name": "NodeSwap",
+            "version": ""
+          }
+        },
+        {
+          "ruleId": "EKS-EOL-VERSIONS",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "platform eks 1.32 matches EKS-EOL-VERSIONS (confirmed); In extended support, billed per cluster-hour. Extended support ends on 2027-03-23 for 1.32, 2027-07-29 for 1.33 and 2027-12-02 for 1.34.; every version \"1.32\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "live/prod/eks/terragrunt.hcl",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7e7425d5e6c321e0:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "platform",
+            "name": "eks",
+            "version": "1.32"
+          }
+        },
+        {
+          "ruleId": "EKS-EOL-VERSIONS",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "platform eks 1.33 matches EKS-EOL-VERSIONS (confirmed); In extended support, billed per cluster-hour. Extended support ends on 2027-03-23 for 1.32, 2027-07-29 for 1.33 and 2027-12-02 for 1.34.; every version \"1.33\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "terraform/eks/main.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 63
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "85889d9c15d3e763:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "platform",
+            "name": "eks",
+            "version": "1.33"
+          }
+        }
+      ],
+      "properties": {
+        "repository": "platform-infra"
+      }
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "fleet-bom",
+          "version": "dev",
+          "informationUri": "https://github.com/alexremn/fleet-bom",
+          "rules": [
+            {
+              "id": "EKS-EOL-VERSIONS",
+              "name": "EKS-EOL-VERSIONS",
+              "shortDescription": {
+                "text": "Amazon EKS Kubernetes version out of standard support"
+              },
+              "fullDescription": {
+                "text": "Amazon EKS Kubernetes version out of standard support"
+              },
+              "help": {
+                "text": "Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.\nhttps://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+              },
+              "helpUri": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            },
+            {
+              "id": "GHA-DEPRECATED-NODE",
+              "name": "GHA-DEPRECATED-NODE",
+              "shortDescription": {
+                "text": "GitHub Actions that run on Node.js 20 or older"
+              },
+              "fullDescription": {
+                "text": "GitHub Actions that run on Node.js 20 or older"
+              },
+              "help": {
+                "text": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.\nhttps://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+              },
+              "helpUri": "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "deprecation"
+                ]
+              }
+            },
+            {
+              "id": "K8S-1.38-REMOVED-GATES",
+              "name": "K8S-1.38-REMOVED-GATES",
+              "shortDescription": {
+                "text": "Feature gates removed in Kubernetes 1.38"
+              },
+              "fullDescription": {
+                "text": "Feature gates removed in Kubernetes 1.38"
+              },
+              "help": {
+                "text": "Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.\nhttps://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+              },
+              "helpUri": "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "feature-gate"
+                ]
+              }
+            },
+            {
+              "id": "NODE-26-JSON-PARSE",
+              "name": "NODE-26-JSON-PARSE",
+              "shortDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)"
+              },
+              "fullDescription": {
+                "text": "Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)"
+              },
+              "help": {
+                "text": "Upgrade to Node.js 26.15.1 or later (27.0.0-alpha.0.4.0 for the 27 alphas) and rebuild every image. Rebuild images that use a floating tag such as node:26 as well: the tag only picks up the fix when the image is pulled again. Catching the exception around JSON.parse does not help. Node.js 24 and 22 are not affected.\nhttps://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability\nhttps://www.cve.org/CVERecord?id=CVE-2026-143945"
+              },
+              "helpUri": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cve",
+                  "security"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "PHP-8.2-EOL",
+              "name": "PHP-8.2-EOL",
+              "shortDescription": {
+                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+              },
+              "fullDescription": {
+                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+              },
+              "help": {
+                "text": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).\nhttps://www.php.net/supported-versions.php"
+              },
+              "helpUri": "https://www.php.net/supported-versions.php",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "eol"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "fleet-bom/web-frontend/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "runtime node lts/* matches NODE-26-JSON-PARSE (possible); version unknown: \"lts/*\" is an alias, not a pinned version"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/test.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 39
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "419d0dab66c1c4d9:1"
+          },
+          "properties": {
+            "match": "possible",
+            "owners": [
+              "@acme/web"
+            ],
+            "kind": "runtime",
+            "name": "node",
+            "version": "lts/*"
+          }
+        },
+        {
+          "ruleId": "NODE-26-JSON-PARSE",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "runtime node 26.3.0-r0 matches NODE-26-JSON-PARSE (confirmed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docker/Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "15a40b65795d0f86:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "runtime",
+            "name": "node",
+            "version": "26.3.0-r0"
+          }
+        },
+        {
+          "ruleId": "GHA-DEPRECATED-NODE",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "gha-action actions/cache v4 matches GHA-DEPRECATED-NODE (confirmed); First major on Node.js 24: v5.; every version \"v4\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/test.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "13fcab33133853c1:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/web"
+            ],
+            "kind": "gha-action",
+            "name": "actions/cache",
+            "version": "v4"
+          }
+        },
+        {
+          "ruleId": "GHA-DEPRECATED-NODE",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "gha-action actions/setup-node v4 matches GHA-DEPRECATED-NODE (confirmed); First major on Node.js 24: v5.; every version \"v4\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/test.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "73bb56c38bbe4a21:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/web"
+            ],
+            "kind": "gha-action",
+            "name": "actions/setup-node",
+            "version": "v4"
+          }
+        },
+        {
+          "ruleId": "PHP-8.2-EOL",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "runtime php 8.1 matches PHP-8.2-EOL (confirmed); Already end of life, no security fixes (8.1 ended on 2025-12-31).; every version \"8.1\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/test.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "34e4168760812af8:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/web"
+            ],
+            "kind": "runtime",
+            "name": "php",
+            "version": "8.1"
+          }
+        },
+        {
+          "ruleId": "PHP-8.2-EOL",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "image php 8.1-apache matches PHP-8.2-EOL (confirmed); Already end of life, no security fixes (8.1 ended on 2025-12-31).; every version \"8.1-apache\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/examples/Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "96946263723e0ee6:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [],
+            "kind": "image",
+            "name": "php",
+            "version": "8.1-apache"
+          }
+        },
+        {
+          "ruleId": "PHP-8.2-EOL",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "runtime php 8.2 matches PHP-8.2-EOL (confirmed); Security support ends on 2026-12-31.; every version \"8.2\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/test.yml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "3c782b13a651133d:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/web"
+            ],
+            "kind": "runtime",
+            "name": "php",
+            "version": "8.2"
+          }
+        },
+        {
+          "ruleId": "PHP-8.2-EOL",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "runtime php 8.2.27 matches PHP-8.2-EOL (confirmed); Security support ends on 2026-12-31."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".tool-versions",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4a2e5af7b77c3292:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/web"
+            ],
+            "kind": "runtime",
+            "name": "php",
+            "version": "8.2.27"
+          }
+        },
+        {
+          "ruleId": "PHP-8.2-EOL",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "runtime php ^8.2 matches PHP-8.2-EOL (possible); Security support ends on 2026-12-31.; \"^8.2\" can resolve to versions inside and outside the selected range"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "composer.json",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ea36d010fc9192f8:1"
+          },
+          "properties": {
+            "match": "possible",
+            "owners": [
+              "@acme/web-leads"
+            ],
+            "kind": "runtime",
+            "name": "php",
+            "version": "^8.2"
+          }
+        },
+        {
+          "ruleId": "PHP-8.2-EOL",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "runtime php 8.2.27 matches PHP-8.2-EOL (confirmed); Security support ends on 2026-12-31."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "composer.json",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "580f34ac39f948bc:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/web-leads"
+            ],
+            "kind": "runtime",
+            "name": "php",
+            "version": "8.2.27"
+          }
+        },
+        {
+          "ruleId": "PHP-8.2-EOL",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "image php 8.2-fpm-alpine matches PHP-8.2-EOL (confirmed); Security support ends on 2026-12-31.; every version \"8.2-fpm-alpine\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docker/Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "9d1dbab70597601c:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [
+              "@acme/platform"
+            ],
+            "kind": "image",
+            "name": "php",
+            "version": "8.2-fpm-alpine"
+          }
+        }
+      ],
+      "properties": {
+        "repository": "web-frontend"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+ID                  SEVERITY  CATEGORY     SOURCE           TITLE
+ACME-OLD_CHART      low       deprecation  rules/acme.yaml  Charts from the *old* registry
+EKS-EOL-VERSIONS    high      eol          embedded         EKS versions out of standard support
+NODE-26-JSON-PARSE  critical  cve          embedded         Node.js 26 JSON.parse memory corruption (CVE-2026-143945)

@@ -1,0 +1,12 @@
+HIGH  K8S-1.38-REMOVED-GATES  Feature gates removed in Kubernetes 1.38
+  confirmed  platform-infra:k8s/control-plane/kube-apiserver.yaml:26           k8s-feature-gate DynamicResourceAllocation=true (--feature-gates flag)        @acme/platform @acme/sre
+  confirmed  platform-infra:k8s/control-plane/kube-apiserver.yaml:26           k8s-feature-gate ServiceAccountTokenJTI=true (--feature-gates flag)           @acme/platform @acme/sre
+  confirmed  platform-infra:k8s/control-plane/kube-controller-manager.yaml:23  k8s-feature-gate SeparateTaintEvictionController=true (--feature-gates flag)  @acme/platform @acme/sre
+  confirmed  platform-infra:k8s/kubeadm/cluster.yaml:16                        k8s-feature-gate CRDValidationRatcheting=true (feature-gates argument)        @acme/platform @acme/sre
+  confirmed  platform-infra:k8s/kubeadm/cluster.yaml:28                        k8s-feature-gate JobManagedBy=true (feature-gates argument)                   @acme/platform @acme/sre
+  confirmed  platform-infra:k8s/nodes/kubelet-config.yaml:17                   k8s-feature-gate InPlacePodVerticalScaling=true (featureGates map)            @acme/platform @acme/sre
+  confirmed  platform-infra:terraform/eks/main.tf:32                           k8s-feature-gate KubeletTracing=false (--feature-gates flag)                  @acme/platform
+  confirmed  platform-infra:terraform/eks/main.tf:32                           k8s-feature-gate NodeSwap=true (--feature-gates flag)                         @acme/platform
+  fix: Remove these gates from every --feature-gates flag and featureGates map before upgrading to Kubernetes 1.38. A component that is given a gate it does not know refuses to start, whether the gate is set to true or to false.
+
+8 findings (8 confirmed, 0 possible) in 4 repositories: 0 critical, 8 high, 0 medium, 0 low

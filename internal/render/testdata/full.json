@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "fleet-bom",
+    "version": "v0.1.0"
+  },
+  "command": "scan",
+  "summary": {
+    "repos": 2,
+    "files": 23,
+    "components": 57,
+    "findings": 6,
+    "confirmed": 4,
+    "possible": 2,
+    "by_severity": {
+      "critical": 2,
+      "high": 1,
+      "medium": 1,
+      "low": 1
+    },
+    "complete": false
+  },
+  "findings": [
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "payments-api",
+      "file": "Dockerfile",
+      "line": 5,
+      "kind": "image",
+      "name": "node",
+      "qualified": "docker.io/library/node",
+      "version": "26.1.0-alpine",
+      "raw": "node:${NODE_VERSION}-alpine",
+      "via": "ARG NODE_VERSION",
+      "source": "dockerfile",
+      "owners": [
+        "@acme/payments"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later.\nRebuild every image that bundles Node.js.\n",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/",
+        "https://example.com/advisory?id=1\u0026lang=en"
+      ]
+    },
+    {
+      "rule_id": "NODE-26-JSON-PARSE",
+      "title": "Node.js 26 JSON.parse memory corruption (CVE-2026-143945)",
+      "severity": "critical",
+      "category": "cve",
+      "match": "possible",
+      "reason": "\"26-alpine\" can resolve to versions inside and outside the selected range",
+      "note": "",
+      "repo": "payments-api",
+      "file": "Dockerfile",
+      "line": 12,
+      "kind": "image",
+      "name": "node",
+      "qualified": "docker.io/library/node",
+      "version": "26-alpine",
+      "raw": "node:26-alpine",
+      "via": "",
+      "source": "dockerfile",
+      "owners": [
+        "@acme/platform",
+        "@acme/payments"
+      ],
+      "remediation": "Upgrade to Node.js 26.15.1 or later.\nRebuild every image that bundles Node.js.\n",
+      "references": [
+        "https://nodejs.org/en/blog/vulnerability/",
+        "https://example.com/advisory?id=1\u0026lang=en"
+      ]
+    },
+    {
+      "rule_id": "EKS-EOL-VERSIONS",
+      "title": "EKS versions out of standard support",
+      "severity": "high",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "",
+      "note": "extended support ended",
+      "repo": "platform-infra",
+      "file": "terraform/eks/main.tf",
+      "line": 7,
+      "kind": "platform",
+      "name": "eks",
+      "qualified": "",
+      "version": "1.31",
+      "raw": "var.cluster_version",
+      "via": "var.cluster_version",
+      "source": "terraform",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Upgrade the control plane one minor version at a time.",
+      "references": [
+        "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+      ]
+    },
+    {
+      "rule_id": "EKS-EOL-VERSIONS",
+      "title": "EKS versions out of standard support",
+      "severity": "medium",
+      "category": "eol",
+      "match": "possible",
+      "reason": "version unknown: not resolved statically",
+      "note": "in extended support, billed extra",
+      "repo": "platform-infra",
+      "file": "live/prod/eks/terragrunt.hcl",
+      "line": 21,
+      "kind": "platform",
+      "name": "eks",
+      "qualified": "",
+      "version": "",
+      "raw": "${local.version}",
+      "via": "",
+      "source": "terragrunt",
+      "owners": [],
+      "remediation": "Upgrade the control plane one minor version at a time.",
+      "references": [
+        "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+      ]
+    },
+    {
+      "rule_id": "ACME-OLD_CHART",
+      "title": "Charts from the *old* registry",
+      "severity": "low",
+      "category": "deprecation",
+      "match": "confirmed",
+      "reason": "",
+      "note": "",
+      "repo": "payments-api",
+      "file": "deploy/chart/Chart.yaml",
+      "line": 9,
+      "kind": "helm-chart",
+      "name": "redis",
+      "qualified": "",
+      "version": "17.0.0",
+      "raw": "17.0.0",
+      "via": "",
+      "source": "helm",
+      "owners": [
+        "dev@example.com"
+      ],
+      "remediation": "Use the new registry.",
+      "references": [
+        "https://wiki.example.com/charts"
+      ]
+    },
+    {
+      "rule_id": "QUERY",
+      "title": "gha-action:actions/*@\u003c5",
+      "severity": "",
+      "category": "",
+      "match": "confirmed",
+      "reason": "every version \"v4\" can resolve to is selected",
+      "note": "",
+      "repo": "platform-infra",
+      "file": ".github/workflows/plan.yml",
+      "line": 14,
+      "kind": "gha-action",
+      "name": "actions/checkout",
+      "qualified": "",
+      "version": "v4",
+      "raw": "actions/checkout@v4",
+      "via": "",
+      "source": "github-actions",
+      "owners": [],
+      "remediation": "",
+      "references": []
+    }
+  ],
+  "warnings": [
+    {
+      "code": "parse-error",
+      "repo": "platform-infra",
+      "file": "k8s/broken.yaml",
+      "line": 4,
+      "message": "yaml: did not find expected key"
+    }
+  ],
+  "notes": [
+    {
+      "code": "unresolved",
+      "repo": "platform-infra",
+      "file": "chart/templates/job.yaml",
+      "line": 9,
+      "message": "image name is not known: {{ .Values.image }}"
+    }
+  ]
+}

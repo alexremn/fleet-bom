@@ -1,0 +1,53 @@
+schema_version: 1
+rules:
+  - id: GHA-DEPRECATED-NODE
+    title: GitHub Actions that run on Node.js 20 or older
+    severity: high
+    category: deprecation
+    matchers:
+      - kind: gha-action
+        names: [aws-actions/amazon-ecr-login, shivammathur/setup-php]
+        version: "<2"
+        note: "First major on Node.js 24: v2."
+      - kind: gha-action
+        names: [docker/login-action, docker/setup-buildx-action, docker/setup-qemu-action, hashicorp/setup-terraform]
+        version: "<4"
+        note: "First major on Node.js 24: v4."
+      - kind: gha-action
+        names: [actions/checkout, actions/setup-node, actions/setup-java, actions/cache, "actions/cache/*",
+                azure/setup-helm, pnpm/action-setup]
+        version: "<5"
+        note: "First major on Node.js 24: v5."
+      - kind: gha-action
+        names: [codecov/codecov-action]
+        version: "<5"
+        note: "First major that no longer runs on an old Node.js: v5 (a composite action)."
+      - kind: gha-action
+        names: [actions/setup-go, actions/setup-python, actions/upload-artifact, "actions/upload-artifact/*",
+                docker/metadata-action, aws-actions/configure-aws-credentials]
+        version: "<6"
+        note: "First major on Node.js 24: v6."
+      - kind: gha-action
+        names: [actions/download-artifact, docker/build-push-action, goreleaser/goreleaser-action]
+        version: "<7"
+        note: "First major on Node.js 24: v7."
+      - kind: gha-action
+        names: [actions/github-script]
+        version: "<8"
+        note: "First major on Node.js 24: v8."
+      - kind: gha-action
+        names: [golangci/golangci-lint-action]
+        version: "<9"
+        note: "First major on Node.js 24: v9."
+      - kind: gha-runtime
+        names: [node]
+        version: "<24"
+        note: "This action's own runs.using is older than node24."
+    remediation: >-
+      Move each action to the major version named in the finding's note, or later. For an action of your own,
+      set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled
+      for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag
+      inside a current major can still run on an older Node.js, so check the action's action.yml when a
+      workflow pins one.
+    references:
+      - https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

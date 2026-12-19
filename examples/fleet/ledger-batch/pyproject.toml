@@ -1,0 +1,18 @@
+[project]
+name = "ledger-reconcile"
+version = "0.6.0"
+description = "Compares the nightly ledger export with the bank statements"
+requires-python = ">=3.12"
+dependencies = [
+    "polars>=1.17",
+]
+
+[project.scripts]
+ledger-reconcile = "ledger_reconcile.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
