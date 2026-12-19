@@ -20,13 +20,16 @@ const (
 	viaValues     = "repository from values.yaml"
 )
 
+// repositoryKeys name an image without its tag, next to imageTag or the like.
+var repositoryKeys = []string{"imageName", "imageRepository", "imageRepo", "image_name", "image_repository", "image_repo"}
+
 // images reports the images a mapping names by itself, in any of the shapes
 //
 //	image: repository:tag                       sidecarImage: repository:tag
 //	{registry, repository, tag, digest}         {registry, image, tag, digest}
 //	image: {name, tag}                          image: {reference}
 //	{repo, tag}                                 images: [{name, newName, newTag, digest}]
-//	{imageName, imageTag}                       {image_name, image_tag}
+//	{imageName, imageTag}                       {image_name, image_tag}, and repo or repository for name
 //	{tag} in a values file that overrides another one
 func (d *document) images(n *yaml.Node, f fields, p place) {
 	repositories := f.scalars("repository")
@@ -43,7 +46,7 @@ func (d *document) images(n *yaml.Node, f fields, p place) {
 	}
 	for key, value := range pairs(n) {
 		lower := strings.ToLower(key.Value)
-		if key.Value != "image" && (strings.HasSuffix(lower, "image") || lower == "imagename" || lower == "image_name") && hasText(value) {
+		if key.Value != "image" && (strings.HasSuffix(lower, "image") || slices.Contains(repositoryKeys, key.Value)) && hasText(value) {
 			if actual, _ := d.reveal(value); hasTag(actual) {
 				d.image(value)
 			}
@@ -60,9 +63,11 @@ func (d *document) images(n *yaml.Node, f fields, p place) {
 	ofImage := strings.HasSuffix(strings.ToLower(p.key()), "image")
 	hasTagKey := len(f["tag"])+len(f["imageTag"])+len(f["image_tag"]) > 0
 	if hasTagKey {
-		repositories = slices.Concat(repositories, f.scalars("repo"), slices.DeleteFunc(
-			slices.Concat(f.scalars("imageName"), f.scalars("image_name")),
-			func(name *yaml.Node) bool { return hasTag(name.Value) })) // a whole reference was read above
+		repositories = append(repositories, f.scalars("repo")...)
+		for _, key := range repositoryKeys {
+			repositories = append(repositories, slices.DeleteFunc(f.scalars(key),
+				func(name *yaml.Node) bool { return hasTag(name.Value) })...) // a whole reference was read above
+		}
 	}
 	if ofImage && len(repositories)+len(names) == 0 {
 		repositories = append(f.scalars("name"), f.scalars("reference")...)
@@ -105,6 +110,7 @@ func (d *document) kustomizedImage(f fields) {
 }
 
 // argoImages reads the images of an Argo CD source: "[name=]newName[:newTag]".
+// As in "kustomize edit set image", "*" keeps what the kustomization has.
 func (d *document) argoImages(images *yaml.Node) {
 	if images == nil || images.Kind != yaml.SequenceNode {
 		return
@@ -114,18 +120,21 @@ func (d *document) argoImages(images *yaml.Node) {
 		if !hasText(item) || !d.spend(0) {
 			continue
 		}
-		_, ref, isRenamed := strings.Cut(item.Value, "=")
+		current, ref, isRenamed := strings.Cut(item.Value, "=")
 		if !isRenamed {
-			ref = item.Value
+			current, ref = model.Unknown, item.Value
 		}
 		part := func(value string) []*yaml.Node {
+			if value == "*" {
+				return nil
+			}
 			n := *item
 			n.Value = value
 			return []*yaml.Node{&n}
 		}
 		name, tag := splitTag(ref)
 		_, digest, _ := strings.Cut(ref, "@")
-		d.kustomizedImage(fields{"newName": part(name), "newTag": part(tag), "digest": part(digest)})
+		d.kustomizedImage(fields{"name": part(current), "newName": part(name), "newTag": part(tag), "digest": part(digest)})
 	}
 }
 
@@ -209,7 +218,7 @@ func (d *document) overriddenTag(f fields, tags []*yaml.Node, p place, ofImage b
 		return
 	}
 	base := d.overridden(p)
-	repository := base.part(p, "repository", "repo", "image", "imageName", "image_name")
+	repository := base.part(p, append([]string{"repository", "repo", "image"}, repositoryKeys...)...)
 	if hasTag(repository.actual) {
 		return // a complete reference does not take a tag from elsewhere
 	}

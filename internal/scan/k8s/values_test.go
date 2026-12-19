@@ -266,3 +266,18 @@ photo: {imageName: A picture of a node, tag: holiday}
 	got.expect(t, "c/templates/pod.yaml", model.KindImage)
 	got.expectWarnings(t)
 }
+
+func TestEveryNameOfAnImageRepositoryNextToAnImageTagIsRead(t *testing.T) {
+	for _, keys := range [][2]string{
+		{"imageRepository", "imageTag"}, {"image_repository", "image_tag"}, {"imageRepo", "imageTag"}, {"image_repo", "image_tag"},
+	} {
+		got := extract(t, files{
+			"c/Chart.yaml":       "name: web\n",
+			"c/values.yaml":      "web:\n  " + keys[0] + ": ghcr.io/acme/node\n  " + keys[1] + ": 26.3.0\nwhole: {" + keys[0] + ": 'redis:7.2', " + keys[1] + ": 6.0.1}\nalone: {" + keys[0] + ": acme/web}\n",
+			"c/values-prod.yaml": "web:\n  " + keys[1] + ": 26.1.0\n",
+		})
+		got.expect(t, "c/values.yaml", model.KindImage, want{"26.3.0", "node 26.3.0"}, want{"whole:", "redis 7.2"})
+		got.expect(t, "c/values-prod.yaml", model.KindImage, want{"26.1.0", "node 26.1.0"})
+		got.expectWarnings(t)
+	}
+}
