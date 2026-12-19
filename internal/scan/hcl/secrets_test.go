@@ -89,6 +89,11 @@ var places = []string{
     value = "A=true"
   }
 }`,
+	`resource "helm_release" "c" { chart = %s }`,
+	`resource "helm_release" "c" {
+  chart   = "redis"
+  version = %s
+}`,
 	`inputs = { cluster_version = %s }`,
 }
 

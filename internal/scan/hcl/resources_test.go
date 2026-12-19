@@ -363,3 +363,34 @@ func TestVersionFromAnythingButAClusterIsUnknown(t *testing.T) {
 		wantWarnings(t, f)
 	}
 }
+
+func TestChartOfAHelmRelease(t *testing.T) {
+	f := files{"helm.tf": `variable "redis" { default = "17.0.0" }
+resource "helm_release" "a" {
+  repository = "https://charts.example.com"
+  chart      = "redis"
+  version    = var.redis
+}
+resource "helm_release" "b" {
+  chart = "oci://registry.example.com/charts/Kafka"
+}
+resource "helm_release" "c" {
+  chart   = "${path.module}/charts/web"
+  version = var.web
+}
+resource "helm_release" "d" {
+  chart   = var.chart
+  version = "1.0.0"
+}
+resource "helm_release" "e" {
+  chart   = local.chart
+  version = "2.0.0"
+}
+locals { chart = "mysql" }`}
+	comps := wantComponents(t, f, "helm.tf:5 helm-chart redis 17.0.0", "helm.tf:8 helm-chart kafka ?",
+		"helm.tf:12 helm-chart web ?", "helm.tf:20 helm-chart local.chart 2.0.0")
+	if comps[1].Spec.Reason() != "no version set (Helm takes the latest)" || comps[3].Hidden != "mysql" {
+		t.Errorf("got %+v and %+v", comps[1], comps[3])
+	}
+	wantWarnings(t, f, "unresolved helm.tf:15 ~ chart not resolved statically: var.chart: var.chart has no default")
+}
