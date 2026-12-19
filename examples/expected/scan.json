@@ -14,8 +14,8 @@
     "possible": 6,
     "by_severity": {
       "critical": 13,
-      "high": 16,
-      "medium": 7,
+      "high": 21,
+      "medium": 2,
       "low": 0
     },
     "complete": true
@@ -382,7 +382,7 @@
       "category": "eol",
       "match": "confirmed",
       "reason": "every version \"1.31\" can resolve to is selected",
-      "note": "Out of support: extended support for 1.31 ended on 2026-11-26. AWS upgrades such control planes automatically.",
+      "note": "Out of support: extended support ended on 2026-11-26 for 1.31, and earlier for older versions. AWS upgrades such control planes automatically.",
       "repo": "platform-infra",
       "file": "terraform/eks/main.tf",
       "line": 5,
@@ -749,7 +749,7 @@
     },
     {
       "rule_id": "PHP-8.2-EOL",
-      "title": "PHP 8.2 reaches end of life on 2026-12-31",
+      "title": "PHP 8.2 and older get no security fixes after 2026-12-31",
       "severity": "high",
       "category": "eol",
       "match": "confirmed",
@@ -775,7 +775,137 @@
     },
     {
       "rule_id": "PHP-8.2-EOL",
-      "title": "PHP 8.2 reaches end of life on 2026-12-31",
+      "title": "PHP 8.2 and older get no security fixes after 2026-12-31",
+      "severity": "high",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "every version \"8.2\" can resolve to is selected",
+      "note": "No security fixes after 2026-12-31.",
+      "repo": "web-frontend",
+      "file": ".github/workflows/test.yml",
+      "line": 17,
+      "kind": "runtime",
+      "name": "php",
+      "qualified": "",
+      "version": "8.2",
+      "raw": "8.2",
+      "via": "matrix.php",
+      "source": "github-actions",
+      "owners": [
+        "@acme/web"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 and older get no security fixes after 2026-12-31",
+      "severity": "high",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "",
+      "note": "No security fixes after 2026-12-31.",
+      "repo": "web-frontend",
+      "file": ".tool-versions",
+      "line": 1,
+      "kind": "runtime",
+      "name": "php",
+      "qualified": "",
+      "version": "8.2.27",
+      "raw": "8.2.27",
+      "via": "",
+      "source": "manifest",
+      "owners": [
+        "@acme/web"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 and older get no security fixes after 2026-12-31",
+      "severity": "high",
+      "category": "eol",
+      "match": "possible",
+      "reason": "\"^8.2\" can resolve to versions inside and outside the selected range",
+      "note": "No security fixes after 2026-12-31.",
+      "repo": "web-frontend",
+      "file": "composer.json",
+      "line": 7,
+      "kind": "runtime",
+      "name": "php",
+      "qualified": "",
+      "version": "^8.2",
+      "raw": "^8.2",
+      "via": "",
+      "source": "manifest",
+      "owners": [
+        "@acme/web-leads"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 and older get no security fixes after 2026-12-31",
+      "severity": "high",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "",
+      "note": "No security fixes after 2026-12-31.",
+      "repo": "web-frontend",
+      "file": "composer.json",
+      "line": 32,
+      "kind": "runtime",
+      "name": "php",
+      "qualified": "",
+      "version": "8.2.27",
+      "raw": "8.2.27",
+      "via": "config.platform",
+      "source": "manifest",
+      "owners": [
+        "@acme/web-leads"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 and older get no security fixes after 2026-12-31",
+      "severity": "high",
+      "category": "eol",
+      "match": "confirmed",
+      "reason": "every version \"8.2-fpm-alpine\" can resolve to is selected",
+      "note": "No security fixes after 2026-12-31.",
+      "repo": "web-frontend",
+      "file": "docker/Dockerfile",
+      "line": 9,
+      "kind": "image",
+      "name": "php",
+      "qualified": "docker.io/library/php",
+      "version": "8.2-fpm-alpine",
+      "raw": "php:8.2-fpm-alpine",
+      "via": "",
+      "source": "dockerfile",
+      "owners": [
+        "@acme/platform"
+      ],
+      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
+      "references": [
+        "https://www.php.net/supported-versions.php"
+      ]
+    },
+    {
+      "rule_id": "PHP-8.2-EOL",
+      "title": "PHP 8.2 and older get no security fixes after 2026-12-31",
       "severity": "high",
       "category": "eol",
       "match": "confirmed",
@@ -847,136 +977,6 @@
       "remediation": "Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.",
       "references": [
         "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
-      ]
-    },
-    {
-      "rule_id": "PHP-8.2-EOL",
-      "title": "PHP 8.2 reaches end of life on 2026-12-31",
-      "severity": "medium",
-      "category": "eol",
-      "match": "confirmed",
-      "reason": "every version \"8.2\" can resolve to is selected",
-      "note": "Security support ends on 2026-12-31.",
-      "repo": "web-frontend",
-      "file": ".github/workflows/test.yml",
-      "line": 17,
-      "kind": "runtime",
-      "name": "php",
-      "qualified": "",
-      "version": "8.2",
-      "raw": "8.2",
-      "via": "matrix.php",
-      "source": "github-actions",
-      "owners": [
-        "@acme/web"
-      ],
-      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
-      "references": [
-        "https://www.php.net/supported-versions.php"
-      ]
-    },
-    {
-      "rule_id": "PHP-8.2-EOL",
-      "title": "PHP 8.2 reaches end of life on 2026-12-31",
-      "severity": "medium",
-      "category": "eol",
-      "match": "confirmed",
-      "reason": "",
-      "note": "Security support ends on 2026-12-31.",
-      "repo": "web-frontend",
-      "file": ".tool-versions",
-      "line": 1,
-      "kind": "runtime",
-      "name": "php",
-      "qualified": "",
-      "version": "8.2.27",
-      "raw": "8.2.27",
-      "via": "",
-      "source": "manifest",
-      "owners": [
-        "@acme/web"
-      ],
-      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
-      "references": [
-        "https://www.php.net/supported-versions.php"
-      ]
-    },
-    {
-      "rule_id": "PHP-8.2-EOL",
-      "title": "PHP 8.2 reaches end of life on 2026-12-31",
-      "severity": "medium",
-      "category": "eol",
-      "match": "possible",
-      "reason": "\"^8.2\" can resolve to versions inside and outside the selected range",
-      "note": "Security support ends on 2026-12-31.",
-      "repo": "web-frontend",
-      "file": "composer.json",
-      "line": 7,
-      "kind": "runtime",
-      "name": "php",
-      "qualified": "",
-      "version": "^8.2",
-      "raw": "^8.2",
-      "via": "",
-      "source": "manifest",
-      "owners": [
-        "@acme/web-leads"
-      ],
-      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
-      "references": [
-        "https://www.php.net/supported-versions.php"
-      ]
-    },
-    {
-      "rule_id": "PHP-8.2-EOL",
-      "title": "PHP 8.2 reaches end of life on 2026-12-31",
-      "severity": "medium",
-      "category": "eol",
-      "match": "confirmed",
-      "reason": "",
-      "note": "Security support ends on 2026-12-31.",
-      "repo": "web-frontend",
-      "file": "composer.json",
-      "line": 32,
-      "kind": "runtime",
-      "name": "php",
-      "qualified": "",
-      "version": "8.2.27",
-      "raw": "8.2.27",
-      "via": "config.platform",
-      "source": "manifest",
-      "owners": [
-        "@acme/web-leads"
-      ],
-      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
-      "references": [
-        "https://www.php.net/supported-versions.php"
-      ]
-    },
-    {
-      "rule_id": "PHP-8.2-EOL",
-      "title": "PHP 8.2 reaches end of life on 2026-12-31",
-      "severity": "medium",
-      "category": "eol",
-      "match": "confirmed",
-      "reason": "every version \"8.2-fpm-alpine\" can resolve to is selected",
-      "note": "Security support ends on 2026-12-31.",
-      "repo": "web-frontend",
-      "file": "docker/Dockerfile",
-      "line": 9,
-      "kind": "image",
-      "name": "php",
-      "qualified": "docker.io/library/php",
-      "version": "8.2-fpm-alpine",
-      "raw": "php:8.2-fpm-alpine",
-      "via": "",
-      "source": "dockerfile",
-      "owners": [
-        "@acme/platform"
-      ],
-      "remediation": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).",
-      "references": [
-        "https://www.php.net/supported-versions.php"
       ]
     }
   ],

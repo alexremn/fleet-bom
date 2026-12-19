@@ -68,7 +68,7 @@ gh attestation verify fleet-bom_*.tar.gz --repo alexremn/fleet-bom
 $ fleet-bom scan --only EKS-EOL-VERSIONS examples/fleet/*
 HIGH  EKS-EOL-VERSIONS  Amazon EKS Kubernetes version out of standard support
   confirmed  platform-infra:terraform/eks/main.tf:5  platform eks 1.31 (var.cluster_version)  @acme/platform
-             Out of support: extended support for 1.31 ended on 2026-11-26. AWS upgrades such control planes automatically.
+             Out of support: extended support ended on 2026-11-26 for 1.31, and earlier for older versions. AWS upgrades such control planes automatically.
   fix: Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.
 
 MEDIUM  EKS-EOL-VERSIONS  Amazon EKS Kubernetes version out of standard support
@@ -177,7 +177,7 @@ EKS-EOL-VERSIONS        high      eol           embedded  Amazon EKS Kubernetes 
 GHA-DEPRECATED-NODE     high      deprecation   embedded  Common GitHub Actions that run on Node.js 20 or older
 K8S-1.38-REMOVED-GATES  high      feature-gate  embedded  Feature gates removed in Kubernetes 1.38
 NODE-26-JSON-PARSE      critical  cve           embedded  Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)
-PHP-8.2-EOL             medium    eol           embedded  PHP 8.2 reaches end of life on 2026-12-31
+PHP-8.2-EOL             high      eol           embedded  PHP 8.2 and older get no security fixes after 2026-12-31
 
 The built-in rules state the facts as of 2026-12-19.
 ```

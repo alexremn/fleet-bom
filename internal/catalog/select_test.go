@@ -22,7 +22,7 @@ func TestCustomRuleReplacesTheEmbeddedRuleWithTheSameID(t *testing.T) {
 	if php := merged[5]; php.Severity != "critical" || php.Source == "embedded" {
 		t.Errorf("PHP-8.2-EOL is %s from %q, want the custom rule", php.Severity, php.Source)
 	}
-	if seeds[4].Severity != "medium" {
+	if seeds[4].Severity != "high" {
 		t.Error("Merge changed its input")
 	}
 }

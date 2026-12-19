@@ -12,7 +12,7 @@ each one is a repository named after its directory.
 
 ```console
 $ fleet-bom scan examples/fleet/* 2>/dev/null | tail -n 1
-36 findings (30 confirmed, 6 possible) in 4 repositories: 13 critical, 16 high, 7 medium, 0 low
+36 findings (30 confirmed, 6 possible) in 4 repositories: 13 critical, 21 high, 2 medium, 0 low
 ```
 
 The whole report: [human](expected/scan.txt), [JSON](expected/scan.json), [Markdown](expected/scan.md),

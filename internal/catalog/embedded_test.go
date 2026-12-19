@@ -105,3 +105,14 @@ func TestEKSTiersDifferInSeverity(t *testing.T) {
 		}
 	}
 }
+
+// The rule has to stay right after 2026-12-31 without an update, so it neither
+// calls PHP 8.2 supported nor gives it a lower severity than 8.1.
+func TestPHP82IsAsSevereAsOlderVersions(t *testing.T) {
+	rules := seedRule(t, "PHP-8.2-EOL")
+	for _, ver := range []string{"7.4", "8.1", "8.2"} {
+		if f := matchOne(t, rules, component(model.KindRuntime, "php", ver)); f.Severity != "high" || f.Note == "" {
+			t.Errorf("php %s: severity %q note %q, want high and a note", ver, f.Severity, f.Note)
+		}
+	}
+}

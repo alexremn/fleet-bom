@@ -103,17 +103,17 @@
               "id": "PHP-8.2-EOL",
               "name": "PHP-8.2-EOL",
               "shortDescription": {
-                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+                "text": "PHP 8.2 and older get no security fixes after 2026-12-31"
               },
               "fullDescription": {
-                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+                "text": "PHP 8.2 and older get no security fixes after 2026-12-31"
               },
               "help": {
                 "text": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).\nhttps://www.php.net/supported-versions.php"
               },
               "helpUri": "https://www.php.net/supported-versions.php",
               "defaultConfiguration": {
-                "level": "warning"
+                "level": "error"
               },
               "properties": {
                 "tags": [
@@ -238,17 +238,17 @@
               "id": "PHP-8.2-EOL",
               "name": "PHP-8.2-EOL",
               "shortDescription": {
-                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+                "text": "PHP 8.2 and older get no security fixes after 2026-12-31"
               },
               "fullDescription": {
-                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+                "text": "PHP 8.2 and older get no security fixes after 2026-12-31"
               },
               "help": {
                 "text": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).\nhttps://www.php.net/supported-versions.php"
               },
               "helpUri": "https://www.php.net/supported-versions.php",
               "defaultConfiguration": {
-                "level": "warning"
+                "level": "error"
               },
               "properties": {
                 "tags": [
@@ -708,17 +708,17 @@
               "id": "PHP-8.2-EOL",
               "name": "PHP-8.2-EOL",
               "shortDescription": {
-                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+                "text": "PHP 8.2 and older get no security fixes after 2026-12-31"
               },
               "fullDescription": {
-                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+                "text": "PHP 8.2 and older get no security fixes after 2026-12-31"
               },
               "help": {
                 "text": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).\nhttps://www.php.net/supported-versions.php"
               },
               "helpUri": "https://www.php.net/supported-versions.php",
               "defaultConfiguration": {
-                "level": "warning"
+                "level": "error"
               },
               "properties": {
                 "tags": [
@@ -843,7 +843,7 @@
           "ruleIndex": 0,
           "level": "error",
           "message": {
-            "text": "platform eks 1.31 matches EKS-EOL-VERSIONS (confirmed); Out of support: extended support for 1.31 ended on 2026-11-26. AWS upgrades such control planes automatically.; every version \"1.31\" can resolve to is selected"
+            "text": "platform eks 1.31 matches EKS-EOL-VERSIONS (confirmed); Out of support: extended support ended on 2026-11-26 for 1.31, and earlier for older versions. AWS upgrades such control planes automatically.; every version \"1.31\" can resolve to is selected"
           },
           "locations": [
             {
@@ -1346,17 +1346,17 @@
               "id": "PHP-8.2-EOL",
               "name": "PHP-8.2-EOL",
               "shortDescription": {
-                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+                "text": "PHP 8.2 and older get no security fixes after 2026-12-31"
               },
               "fullDescription": {
-                "text": "PHP 8.2 reaches end of life on 2026-12-31"
+                "text": "PHP 8.2 and older get no security fixes after 2026-12-31"
               },
               "help": {
                 "text": "Move to PHP 8.3 or later (8.3 has security support until 2027-12-31).\nhttps://www.php.net/supported-versions.php"
               },
               "helpUri": "https://www.php.net/supported-versions.php",
               "defaultConfiguration": {
-                "level": "warning"
+                "level": "error"
               },
               "properties": {
                 "tags": [
@@ -1546,38 +1546,7 @@
           "ruleIndex": 4,
           "level": "error",
           "message": {
-            "text": "image php 8.1-apache matches PHP-8.2-EOL (confirmed); Already end of life, no security fixes (8.1 ended on 2025-12-31).; every version \"8.1-apache\" can resolve to is selected"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "docs/examples/Dockerfile",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 2
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "primaryLocationLineHash": "96946263723e0ee6:1"
-          },
-          "properties": {
-            "match": "confirmed",
-            "owners": [],
-            "kind": "image",
-            "name": "php",
-            "version": "8.1-apache"
-          }
-        },
-        {
-          "ruleId": "PHP-8.2-EOL",
-          "ruleIndex": 4,
-          "level": "warning",
-          "message": {
-            "text": "runtime php 8.2 matches PHP-8.2-EOL (confirmed); Security support ends on 2026-12-31.; every version \"8.2\" can resolve to is selected"
+            "text": "runtime php 8.2 matches PHP-8.2-EOL (confirmed); No security fixes after 2026-12-31.; every version \"8.2\" can resolve to is selected"
           },
           "locations": [
             {
@@ -1608,9 +1577,9 @@
         {
           "ruleId": "PHP-8.2-EOL",
           "ruleIndex": 4,
-          "level": "warning",
+          "level": "error",
           "message": {
-            "text": "runtime php 8.2.27 matches PHP-8.2-EOL (confirmed); Security support ends on 2026-12-31."
+            "text": "runtime php 8.2.27 matches PHP-8.2-EOL (confirmed); No security fixes after 2026-12-31."
           },
           "locations": [
             {
@@ -1641,9 +1610,9 @@
         {
           "ruleId": "PHP-8.2-EOL",
           "ruleIndex": 4,
-          "level": "warning",
+          "level": "error",
           "message": {
-            "text": "runtime php ^8.2 matches PHP-8.2-EOL (possible); Security support ends on 2026-12-31.; \"^8.2\" can resolve to versions inside and outside the selected range"
+            "text": "runtime php ^8.2 matches PHP-8.2-EOL (possible); No security fixes after 2026-12-31.; \"^8.2\" can resolve to versions inside and outside the selected range"
           },
           "locations": [
             {
@@ -1674,9 +1643,9 @@
         {
           "ruleId": "PHP-8.2-EOL",
           "ruleIndex": 4,
-          "level": "warning",
+          "level": "error",
           "message": {
-            "text": "runtime php 8.2.27 matches PHP-8.2-EOL (confirmed); Security support ends on 2026-12-31."
+            "text": "runtime php 8.2.27 matches PHP-8.2-EOL (confirmed); No security fixes after 2026-12-31."
           },
           "locations": [
             {
@@ -1707,9 +1676,9 @@
         {
           "ruleId": "PHP-8.2-EOL",
           "ruleIndex": 4,
-          "level": "warning",
+          "level": "error",
           "message": {
-            "text": "image php 8.2-fpm-alpine matches PHP-8.2-EOL (confirmed); Security support ends on 2026-12-31.; every version \"8.2-fpm-alpine\" can resolve to is selected"
+            "text": "image php 8.2-fpm-alpine matches PHP-8.2-EOL (confirmed); No security fixes after 2026-12-31.; every version \"8.2-fpm-alpine\" can resolve to is selected"
           },
           "locations": [
             {
@@ -1735,6 +1704,37 @@
             "kind": "image",
             "name": "php",
             "version": "8.2-fpm-alpine"
+          }
+        },
+        {
+          "ruleId": "PHP-8.2-EOL",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "image php 8.1-apache matches PHP-8.2-EOL (confirmed); Already end of life, no security fixes (8.1 ended on 2025-12-31).; every version \"8.1-apache\" can resolve to is selected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/examples/Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "96946263723e0ee6:1"
+          },
+          "properties": {
+            "match": "confirmed",
+            "owners": [],
+            "kind": "image",
+            "name": "php",
+            "version": "8.1-apache"
           }
         }
       ],
