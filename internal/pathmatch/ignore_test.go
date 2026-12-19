@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -99,13 +100,28 @@ func ignoredByUs(ig *pathmatch.Ignore, path string) bool {
 	return ignored
 }
 
-func compareWithGit(t *testing.T, dir string, files []string, content string) {
+// prefixBug finds the one form that git before 2.52 reads against its manual:
+// "**" that follows a literal and ends its segment, with only literals before
+// it. TestDoubleAsteriskInsideASegmentIsASingleOne pins what it means.
+var prefixBug = regexp.MustCompile(`(?m)^!?[^*?\[\\\n]*[^*?\[\\\n/]\*\*+(?:\\?/| *\r?$)`)
+
+func hasPrefixBug(t *testing.T, dir string) bool {
+	t.Helper()
+	return slices.Contains(ignoredByGit(t, dir, []string{"foobar"}, "foo**/bar\n"), "foobar")
+}
+
+func ignoredByGit(t *testing.T, dir string, files []string, content string) []string {
 	t.Helper()
 	if err := os.WriteFile(filepath.Join(dir, ".gitignore"), []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	out := git(t, dir, []byte(strings.Join(files, "\x00")), "check-ignore", "--no-index", "-z", "--stdin")
-	byGit := strings.Split(out, "\x00")
+	return strings.Split(out, "\x00")
+}
+
+func compareWithGit(t *testing.T, dir string, files []string, content string) {
+	t.Helper()
+	byGit := ignoredByGit(t, dir, files, content)
 	ig := pathmatch.ParseIgnore([]byte(content))
 	for _, f := range files {
 		if want, got := slices.Contains(byGit, f), ignoredByUs(ig, f); got != want {
@@ -122,6 +138,7 @@ var treeFiles = []string{
 
 func TestAwkwardIgnoreFilesAgreeWithGit(t *testing.T) {
 	dir := gitRepo(t, treeFiles)
+	old := hasPrefixBug(t, dir)
 	for _, content := range []string{
 		"*\n!*/\n!*.yaml\n", "/*\n!/foo\n/foo/*\n!/foo/bar\n", "foo/\n!foo/bar/a\n", "foo/*\n!foo/bar/\n",
 		"foo/**\n!foo/**/\n!foo/**/a\n", "*.yaml\n!foo/\n", "**/a\n", "a/**\n", "d/**/b\n", "d/a/**/\n", "**/\n", "**\n!a\n",
@@ -132,18 +149,25 @@ func TestAwkwardIgnoreFilesAgreeWithGit(t *testing.T) {
 		"[[:alpha:]]\n", "[[:upper:]]\n", "[[:digit:]a]\n", "[[:nope:]]\n", "[[:alpha]\n", "[[:a]\n", `[\]]`, `[\a-b]`, `[a-\b]`, `[a\`, "\\[a]\n",
 		"c[/]a\n", "c[!x]a\n", "c?a\n", "c/[!x]*\n", "?\n", "??\n", "*\\**\n", "\ufeffa\n", "c\n!c\n", "c/\n!c/a\n", "/c/a\nc/b/\n",
 	} {
+		if old && prefixBug.MatchString(content) {
+			continue
+		}
 		compareWithGit(t, dir, treeFiles, content)
 	}
 }
 
 func TestRandomIgnoreFilesAgreeWithGit(t *testing.T) {
 	dir := gitRepo(t, treeFiles)
+	old := hasPrefixBug(t, dir)
 	tokens := []string{"a", "b", "c", "d", "foo", "bar", "/", "/", "/", "*", "*", "**", "**/", "/**", "?", "[ab]", "[!a]", "[a-c]", "!", `\`, " ", "\n", "\n!", ".", "-", "e.yaml"}
 	random := rand.New(rand.NewPCG(1, 2)) //nolint:gosec // a fixed seed keeps the test repeatable
 	for range 600 {
 		var content strings.Builder
 		for range 1 + random.IntN(8) {
 			content.WriteString(tokens[random.IntN(len(tokens))])
+		}
+		if old && prefixBug.MatchString(content.String()) {
+			continue
 		}
 		compareWithGit(t, dir, treeFiles, content.String())
 	}

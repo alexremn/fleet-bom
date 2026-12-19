@@ -39,7 +39,7 @@ func compileGlob(glob string, d Dialect) (func(string) bool, error) {
 func next(glob string, i int, d Dialect) (expr string, n int, err error) {
 	switch c := glob[i]; {
 	case c == '*':
-		expr, n = asterisks(glob, i, d)
+		expr, n = asterisks(glob, i)
 		return expr, n, nil
 	case c == '?':
 		return `[^/]`, 1, nil
@@ -57,12 +57,10 @@ func next(glob string, i int, d Dialect) (expr string, n int, err error) {
 
 // asterisks translates a run of "*". Two or more cross directories when they
 // fill a whole path segment.
-func asterisks(glob string, i int, d Dialect) (expr string, n int) {
+func asterisks(glob string, i int) (expr string, n int) {
 	before, rest := glob[:i], strings.TrimLeft(glob[i:], "*")
 	n = len(glob) - i - len(rest)
-	opens := before == "" || strings.HasSuffix(before, "/") ||
-		// git compares a literal prefix first and then starts afresh: "a/b**" is "a/b" and anything.
-		d == Gitignore && !strings.ContainsAny(before, `*?[\`)
+	opens := before == "" || strings.HasSuffix(before, "/")
 	switch {
 	case n == 1 || !opens:
 		return `[^/]*`, n

@@ -76,6 +76,19 @@ func TestDoubleAsteriskCrossesDirectories(t *testing.T) {
 	})
 }
 
+// git before 2.52 got this wrong after a literal prefix: "foo**/bar" ignored "foobar".
+func TestDoubleAsteriskInsideASegmentIsASingleOne(t *testing.T) {
+	rows := []row{
+		{"foo**/bar", []string{"foo/bar", "foox/bar", "foo/bar/x"}, []string{"foobar", "foo/x/bar", "foox/y/bar"}},
+		{"/a**/b", []string{"a/b", "ax/b"}, []string{"ab", "a/c/b"}},
+		{"d/a**/b", []string{"d/a/b", "d/ab/b"}, []string{"d/a/c/b", "d/abb/c/b", "d/ab"}},
+		{"d/a**", []string{"d/a", "d/ab", "d/ab/c"}, []string{"d/b", "d/b/a"}},
+		{"a***/b", []string{"ax/b"}, []string{"ab", "a/c/b"}},
+	}
+	check(t, pathmatch.Gitignore, append(rows, row{"a**/b[!a]", []string{"a/bc"}, []string{"abc"}}))
+	check(t, pathmatch.Codeowners, rows)
+}
+
 func TestCharacterClassesInGitignore(t *testing.T) {
 	check(t, pathmatch.Gitignore, []row{
 		{"[a-c]x", []string{"ax", "d/cx"}, []string{"dx", "-x"}},
