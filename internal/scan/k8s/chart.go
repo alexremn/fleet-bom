@@ -167,14 +167,19 @@ func (d *document) chartComponent(name, ver *yaml.Node, repository string) {
 		return
 	}
 	static := substitution.ReplaceAllString(name.Value, model.Unknown)
-	base := path.Base(static)
+	base, packaged := model.ChartName(static)
+	if base == "" {
+		return // a directory such as "./", whose Chart.yaml has the name
+	}
 	if strings.Contains(base, model.Unknown) {
 		raw, _ := d.written(name)
 		d.note(d.offset(name), "chart name is not static: "+model.ClipRaw(raw))
 		return
 	}
 	at, value := name, ""
-	if ver != nil {
+	if packaged != "" {
+		value, ver = packaged, name
+	} else if ver != nil {
 		at = ver
 		value = substitution.ReplaceAllString(ver.Value[:min(len(ver.Value), maxReference)], model.Unknown)
 	}

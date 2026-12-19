@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Package redact removes credentials from text of scanned files.
+package redact
+
+import (
+	"regexp"
+	"strings"
+)
+
+var (
+	address = regexp.MustCompile(`[a-zA-Z][a-zA-Z0-9+.-]*://[^\s"<>]*`)
+	// userInfo is "user:password@" before a host with a path, without a scheme,
+	// as in an image reference. A digest (@sha256:...) has no "/".
+	userInfo = regexp.MustCompile(`(^|[\s"'=,(\[{])[^\s"'/@:=,(\[{]+:[^\s"/][^\s"]*@([\w.-]+(?::\d+)?/)`)
+	// parameters are "?name=value" after a path or name without a scheme, but
+	// not the message in "${NAME:?text}".
+	parameters = regexp.MustCompile(`([^\s"?:])\?[\w.%\[\]-]+=[^\s"]*`)
+	digest     = regexp.MustCompile(`@[a-z0-9]+:[0-9a-fA-F]+[^/@]*$`)
+	// port is what may follow the host: a number or a placeholder.
+	port = regexp.MustCompile(`:(?:\d*|[$%{\x{FFFD}].*)$`)
+)
+
+// URLs returns the text with every address in it cut down to what names the
+// place: without user name, password, query and fragment.
+func URLs(s string) string {
+	if !strings.ContainsAny(s, "@?") && !strings.Contains(s, "://") {
+		return s
+	}
+	s = address.ReplaceAllStringFunc(s, cleaned)
+	s = userInfo.ReplaceAllString(s, "$1$2")
+	return parameters.ReplaceAllString(s, "$1")
+}
+
+func cleaned(url string) string {
+	scheme, rest, _ := strings.Cut(url, "://")
+	scheme += "://"
+	isImage := strings.HasSuffix(scheme, "docker://") || strings.HasSuffix(scheme, "oci://")
+	pin := ""
+	if at := digest.FindStringIndex(rest); at != nil && isImage {
+		rest, pin = rest[:at[0]], rest[at[0]:]
+	}
+	host := rest
+	if end := strings.IndexAny(rest, "/?#"); end >= 0 {
+		host = rest[:end]
+	}
+	isHost := !strings.Contains(host, "@") && (!strings.Contains(host, ":") || isImage || port.MatchString(host))
+	if at := strings.LastIndexByte(rest, '@'); at >= 0 && !isHost {
+		rest = rest[at+1:] // a password can hold "/", "?" and "#"
+	} else if !isHost {
+		rest = rest[len(host):] // what follows the password was cut off
+	}
+	if end := strings.IndexAny(rest, "?#"); end >= 0 {
+		closing := rest[len(strings.TrimRight(rest, "')]},;")):]
+		rest = rest[:end] + closing
+	}
+	return scheme + rest + pin
+}

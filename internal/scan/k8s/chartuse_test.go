@@ -105,3 +105,15 @@ spec:
 		want{"cache=", "redis ?"}, want{"ruby", "ruby ?"})
 	got.expectWarnings(t)
 }
+
+func TestPackagedChartGivesNameAndVersion(t *testing.T) {
+	got := extract(t, files{"argo.yaml": `apiVersion: argoproj.io/v1alpha1
+kind: Application
+spec:
+  sources:
+    - {repoURL: oci, chart: ./redis-17.0.0.tgz}
+    - {repoURL: oci, chart: "./", targetRevision: 1.0.0}
+`})
+	got.expect(t, "argo.yaml", model.KindChart, want{"redis-17", "redis 17.0.0"})
+	got.expectWarnings(t)
+}

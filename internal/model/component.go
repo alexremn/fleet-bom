@@ -12,6 +12,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/alexremn/fleet-bom/internal/redact"
 	"github.com/alexremn/fleet-bom/internal/version"
 )
 
@@ -113,11 +114,15 @@ func NewGate(name, value string) Component {
 // maxRaw is the length of Component.Raw in bytes.
 const maxRaw = 200
 
-// ClipRaw makes source text fit for Component.Raw and messages: "?" for
-// Unknown, and at most 200 bytes, cut between two characters.
+// maxRedacted is how much of a text is searched for credentials before it is
+// cut: more than any address needs.
+const maxRedacted = 16 << 10
+
+// ClipRaw makes source text fit for Component.Raw and messages: addresses
+// without credentials, "?" for Unknown, and at most 200 bytes, cut between two
+// characters.
 func ClipRaw(s string) string {
-	// Unknown is three bytes long, so this much always leaves enough.
-	s = strings.ReplaceAll(s[:min(len(s), 4*maxRaw)], Unknown, "?")
+	s = strings.ReplaceAll(redact.URLs(s[:min(len(s), maxRedacted)]), Unknown, "?")
 	if len(s) <= maxRaw {
 		return s
 	}
@@ -155,6 +160,16 @@ const (
 	NoteSymlink    = "symlink-skipped"   // a symbolic link the walk did not follow
 	NoteEmpty      = "nothing-to-scan"   // an argument that holds no supported file
 )
+
+// Redact removes the credentials from what an output shows of the component.
+func (c *Component) Redact() {
+	for _, text := range []*string{&c.Name, &c.Qualified, &c.Version, &c.Raw, &c.Via} {
+		*text = redact.URLs(*text)
+	}
+}
+
+// Redact removes the credentials from the message.
+func (w *Warning) Redact() { w.Message = redact.URLs(w.Message) }
 
 // Incomplete reports whether the warning means part of the input was not scanned.
 func (w Warning) Incomplete() bool {
