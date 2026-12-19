@@ -76,6 +76,10 @@ func TestBrokenYAMLOfAnyToolMakesTheScanIncompleteAndIsReadLineByLine(t *testing
 	for name, content := range (files{
 		"a value on the next line":        "services:\n  web:\n    image:\n      node:26.1.0\n   ports: [a\n",
 		"a format string is no template":  "check:\n  image: docker:28\n  script:\n    - docker inspect -f '{{.State.Status}}' web\n   - echo\n",
+		"a format after a string":         "check:\n  image: docker:28\n  script:\n    - docker inspect \"a\" {{.Id}}\n   - echo\n",
+		"an expression in a closed value": "check:\n  image: docker:28\n  a: {b: \"{{.x}} {{.y}}\"}\n   - echo\n",
+		"a list of lists":                 "check:\n  image: docker:28\n  a:\n    [[1, 2], [3]]\n   - echo\n",
+		"a condition of bash":             "check:\n  image: docker:28\n  script: |\n    [[ -f x ]]\n   oops: [\n",
 		"shell expansions":                "check:\n  image: docker:28\n  script:\n    - echo ${#a[@]} ${a%%.*} %{http_code}\n   - echo\n",
 		"an expression of Azure DevOps":   "container:\n  image: ${{ parameters.image }}\n   oops: [\n",
 		"an annotation is no placeholder": "image: node:26.1.0\nowner: me@example.com, you@example.com\n oops: [\n",
@@ -97,18 +101,23 @@ func TestYAMLWhoseDataLooksLikeATemplateIsComplete(t *testing.T) {
 
 func TestTemplateThatIsNotYAMLIsANoteAndReadLineByLine(t *testing.T) {
 	for name, content := range (files{
-		"Go template":          "{{- if .web }}\nweb:\n  image: node:26.1.0\n{{- else }}\n web: [\n{{- end }}\n",
-		"Go template, value":   "web:\n  image: node:26.1.0\n  namespace: {{ .ns }}\nx not found in {{ .ns }}\n",
-		"Jinja":                "{% if web %}\nweb:\n  image: node:26.1.0\n{% endif %}\n",
-		"Jinja in a list":      "web:\n  image: node:26.1.0\n  ports:\n  {%- for p in ports %}\n  - {{ p }}\n  {%- endfor %}\n",
-		"Jinja expression":     "web:\n  image: node:26.1.0\n  name: {{ names['web'] }}\n",
-		"Jinja comment":        "{# the web #}\nweb:\n  image: node:26.1.0\n",
-		"ERB":                  "web:\n  image: node:26.1.0\n<% if db %>\ndb: {}\n<% end %>\n",
-		"templatefile()":       "web:\n  image: node:26.1.0\n%{ if db ~}\ndb: {}\n%{ endif ~}\n",
-		"templatefile() block": "web:\n  image: node:26.1.0\n${indent(2, db)}\n",
-		"placeholders with @":  "web:\n  image: node:26.1.0\n  name: @NAME@\n",
-		"placeholders with %":  "web:\n  image: node:26.1.0\n  name: %NAME%\n",
-		"manifest with Jinja":  "apiVersion: v1\nkind: Pod\n{% if web %}\nspec: {containers: [{image: 'node:26.1.0'}]}\n{% endif %}\n",
+		"Go template":                "{{- if .web }}\nweb:\n  image: node:26.1.0\n{{- else }}\n web: [\n{{- end }}\n",
+		"Go template, value":         "web:\n  image: node:26.1.0\n  namespace: {{ .ns }}\nx not found in {{ .ns }}\n",
+		"Jinja":                      "{% if web %}\nweb:\n  image: node:26.1.0\n{% endif %}\n",
+		"Jinja in a list":            "web:\n  image: node:26.1.0\n  ports:\n  {%- for p in ports %}\n  - {{ p }}\n  {%- endfor %}\n",
+		"Jinja expression":           "web:\n  image: node:26.1.0\n  name: {{ names['web'] }}\n",
+		"Jinja comment":              "{# the web #}\nweb:\n  image: node:26.1.0\n",
+		"ERB":                        "web:\n  image: node:26.1.0\n<% if db %>\ndb: {}\n<% end %>\n",
+		"templatefile()":             "web:\n  image: node:26.1.0\n%{ if db ~}\ndb: {}\n%{ endif ~}\n",
+		"templatefile() block":       "web:\n  image: node:26.1.0\n${indent(2, db)}\n",
+		"placeholders with @":        "web:\n  image: node:26.1.0\n  name: @NAME@\n",
+		"placeholders with %":        "web:\n  image: node:26.1.0\n  name: %NAME%\n",
+		"expression after a string":  "web:\n  image: node:26.1.0\n  env: \"a\" {{ extra }}\n",
+		"expression after a mapping": "web:\n  image: node:26.1.0\n  data: {a: \"b\", c: [1]} {{ extra }}\n",
+		"expression after a list":    "web:\n  image: node:26.1.0\n  - ['a'] {{ extra }}\n",
+		"Template Toolkit":           "web:\n  image: node:26.1.0\n[% IF db %]\ndb: {}\n[% END %]\n",
+		"Go template with [[ and ]]": "web:\n  image: node:26.1.0\n[[- if .db ]]\n db: [\n[[- end ]]\n",
+		"manifest with Jinja":        "apiVersion: v1\nkind: Pod\n{% if web %}\nspec: {containers: [{image: 'node:26.1.0'}]}\n{% endif %}\n",
 	}) {
 		got := extract(t, files{"web.yaml": content})
 		if c := got.only(t, model.KindImage); c.Name != "node" || c.Version != "26.1.0" {
