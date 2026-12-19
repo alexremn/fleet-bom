@@ -21,9 +21,6 @@ coverage.*
 .env
 .env.local
 
-# Superpowers working docs (specs/plans kept local, never committed)
-docs/superpowers/
-
 fleet-bom-report.*
 *.intoto.jsonl
 checksums.txt
