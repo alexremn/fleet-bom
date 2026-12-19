@@ -403,7 +403,7 @@
     },
     {
       "rule_id": "GHA-DEPRECATED-NODE",
-      "title": "GitHub Actions that run on Node.js 20 or older",
+      "title": "Common GitHub Actions that run on Node.js 20 or older",
       "severity": "high",
       "category": "deprecation",
       "match": "confirmed",
@@ -423,14 +423,14 @@
         "@acme/platform",
         "@acme/payments"
       ],
-      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one. An action that is not in the rule's list is not reported.",
       "references": [
         "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
       ]
     },
     {
       "rule_id": "GHA-DEPRECATED-NODE",
-      "title": "GitHub Actions that run on Node.js 20 or older",
+      "title": "Common GitHub Actions that run on Node.js 20 or older",
       "severity": "high",
       "category": "deprecation",
       "match": "confirmed",
@@ -450,14 +450,14 @@
         "@acme/platform",
         "@acme/payments"
       ],
-      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one. An action that is not in the rule's list is not reported.",
       "references": [
         "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
       ]
     },
     {
       "rule_id": "GHA-DEPRECATED-NODE",
-      "title": "GitHub Actions that run on Node.js 20 or older",
+      "title": "Common GitHub Actions that run on Node.js 20 or older",
       "severity": "high",
       "category": "deprecation",
       "match": "confirmed",
@@ -476,14 +476,14 @@
       "owners": [
         "@acme/platform"
       ],
-      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one. An action that is not in the rule's list is not reported.",
       "references": [
         "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
       ]
     },
     {
       "rule_id": "GHA-DEPRECATED-NODE",
-      "title": "GitHub Actions that run on Node.js 20 or older",
+      "title": "Common GitHub Actions that run on Node.js 20 or older",
       "severity": "high",
       "category": "deprecation",
       "match": "confirmed",
@@ -502,14 +502,14 @@
       "owners": [
         "@acme/web"
       ],
-      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one. An action that is not in the rule's list is not reported.",
       "references": [
         "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
       ]
     },
     {
       "rule_id": "GHA-DEPRECATED-NODE",
-      "title": "GitHub Actions that run on Node.js 20 or older",
+      "title": "Common GitHub Actions that run on Node.js 20 or older",
       "severity": "high",
       "category": "deprecation",
       "match": "confirmed",
@@ -528,7 +528,7 @@
       "owners": [
         "@acme/web"
       ],
-      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.",
+      "remediation": "Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one. An action that is not in the rule's list is not reported.",
       "references": [
         "https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
       ]

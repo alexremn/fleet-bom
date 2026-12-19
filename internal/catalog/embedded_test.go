@@ -74,6 +74,15 @@ func TestSeedRulesSelectTheAffectedVersions(t *testing.T) {
 		{"GHA-DEPRECATED-NODE", component(model.KindAction, "actions/checkout", ""), possible},
 		{"GHA-DEPRECATED-NODE", component(model.KindAction, "actions/cache/restore", "4"), confirmed},
 		{"GHA-DEPRECATED-NODE", component(model.KindAction, "shivammathur/setup-php", "2"), none},
+		{"GHA-DEPRECATED-NODE", component(model.KindAction, "softprops/action-gh-release", "2"), confirmed},
+		{"GHA-DEPRECATED-NODE", component(model.KindAction, "softprops/action-gh-release", "3"), none},
+		{"GHA-DEPRECATED-NODE", component(model.KindAction, "github/codeql-action/upload-sarif", "3"), confirmed},
+		{"GHA-DEPRECATED-NODE", component(model.KindAction, "github/codeql-action/upload-sarif", "4"), none},
+		{"GHA-DEPRECATED-NODE", component(model.KindAction, "gradle/actions/setup-gradle", "4"), confirmed},
+		{"GHA-DEPRECATED-NODE", component(model.KindAction, "peaceiris/actions-gh-pages", "2"), none}, // a Docker action
+		{"GHA-DEPRECATED-NODE", component(model.KindAction, "peaceiris/actions-gh-pages", "3"), confirmed},
+		{"GHA-DEPRECATED-NODE", component(model.KindAction, "actions/create-release", "1"), confirmed},
+		{"GHA-DEPRECATED-NODE", component(model.KindAction, "acme/not-in-the-list", "1"), none},
 		{"GHA-DEPRECATED-NODE", component(model.KindActionRuntime, "node", "20"), confirmed},
 		{"GHA-DEPRECATED-NODE", component(model.KindActionRuntime, "node", "24"), none},
 	}

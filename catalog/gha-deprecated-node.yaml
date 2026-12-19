@@ -1,21 +1,46 @@
 schema_version: 1
 rules:
+  # The rule knows only the actions that are listed here. Each boundary is the first major whose action.yml has no
+  # runs.using of node20 or older, checked against the floating major tags on both sides on 2026-12-19.
   - id: GHA-DEPRECATED-NODE
-    title: GitHub Actions that run on Node.js 20 or older
+    title: Common GitHub Actions that run on Node.js 20 or older
     severity: high
     category: deprecation
     matchers:
       - kind: gha-action
-        names: [aws-actions/amazon-ecr-login, shivammathur/setup-php]
+        names: [aws-actions/amazon-ecr-login, aws-actions/amazon-ecs-deploy-task-definition, azure/webapps-deploy,
+                denoland/setup-deno, docker/setup-compose-action, opentofu/setup-opentofu, oven-sh/setup-bun,
+                shivammathur/setup-php, step-security/harden-runner, swatinem/rust-cache]
         version: "<2"
         note: "First major on Node.js 24: v2."
       - kind: gha-action
-        names: [docker/login-action, docker/setup-buildx-action, docker/setup-qemu-action, hashicorp/setup-terraform]
+        names: [actions/create-github-app-token, azure/cli, azure/login, dependabot/fetch-metadata,
+                dorny/test-reporter, google-github-actions/auth, google-github-actions/deploy-cloudrun,
+                google-github-actions/get-gke-credentials, google-github-actions/setup-gcloud,
+                hashicorp/setup-packer, marocchino/sticky-pull-request-comment, slackapi/slack-github-action,
+                softprops/action-gh-release]
+        version: "<3"
+        note: "First major on Node.js 24: v3."
+      - kind: gha-action
+        names: [gradle/gradle-build-action]
+        version: "<3"
+        note: "First major that no longer runs on an old Node.js itself: v3, which calls gradle/actions/setup-gradle."
+      - kind: gha-action
+        names: [docker/login-action, docker/setup-buildx-action, docker/setup-qemu-action, dorny/paths-filter,
+                "github/codeql-action/*", hashicorp/setup-terraform, hashicorp/vault-action, jdx/mise-action,
+                nick-fields/retry, peter-evans/find-comment, peter-evans/repository-dispatch]
         version: "<4"
         note: "First major on Node.js 24: v4."
       - kind: gha-action
+        names: [peaceiris/actions-gh-pages] # v2 is a Docker action
+        version: ">=3 <4"
+        note: "First major on Node.js 24: v4."
+      - kind: gha-action
         names: [actions/checkout, actions/setup-node, actions/setup-java, actions/cache, "actions/cache/*",
-                azure/setup-helm, pnpm/action-setup]
+                actions/dependency-review-action, actions/deploy-pages, actions/setup-dotnet, azure/aks-set-context,
+                azure/k8s-set-context, azure/setup-helm, azure/setup-kubectl, docker/setup-docker-action,
+                googleapis/release-please-action, "gradle/actions/*", peter-evans/create-or-update-comment,
+                peter-evans/dockerhub-description, pnpm/action-setup]
         version: "<5"
         note: "First major on Node.js 24: v5."
       - kind: gha-action
@@ -23,22 +48,44 @@ rules:
         version: "<5"
         note: "First major that no longer runs on an old Node.js: v5 (a composite action)."
       - kind: gha-action
-        names: [actions/setup-go, actions/setup-python, actions/upload-artifact, "actions/upload-artifact/*",
-                docker/metadata-action, aws-actions/configure-aws-credentials]
+        names: [actions/configure-pages, actions/labeler, actions/setup-go, actions/setup-python,
+                actions/upload-artifact, "actions/upload-artifact/*", amannn/action-semantic-pull-request,
+                aws-actions/configure-aws-credentials, azure/k8s-deploy, crazy-max/ghaction-github-labeler,
+                docker/metadata-action, mikepenz/action-junit-report, terraform-linters/setup-tflint]
         version: "<6"
         note: "First major on Node.js 24: v6."
       - kind: gha-action
-        names: [actions/download-artifact, docker/build-push-action, goreleaser/goreleaser-action]
+        names: [actions/download-artifact, anchore/scan-action, astral-sh/setup-uv, crazy-max/ghaction-import-gpg,
+                cypress-io/github-action, docker/bake-action, goreleaser/goreleaser-action, release-drafter/release-drafter]
         version: "<7"
         note: "First major on Node.js 24: v7."
       - kind: gha-action
-        names: [actions/github-script]
+        names: [stefanzweifel/git-auto-commit-action] # v3 and older are Docker actions
+        version: ">=4 <7"
+        note: "First major on Node.js 24: v7."
+      - kind: gha-action
+        names: [docker/build-push-action] # v1 is a Docker action
+        version: ">=2 <7"
+        note: "First major on Node.js 24: v7."
+      - kind: gha-action
+        names: [actions/github-script, peter-evans/create-pull-request]
         version: "<8"
         note: "First major on Node.js 24: v8."
       - kind: gha-action
         names: [golangci/golangci-lint-action]
         version: "<9"
         note: "First major on Node.js 24: v9."
+      - kind: gha-action
+        names: [actions/stale]
+        version: "<10"
+        note: "First major on Node.js 24: v10."
+      - kind: gha-action
+        names: [dawidd6/action-download-artifact]
+        version: "<17"
+        note: "First major on Node.js 24: v17."
+      - kind: gha-action
+        names: [actions/create-release, actions/upload-release-asset, actions-rs/cargo, actions-rs/toolchain]
+        note: "Archived and only ever on Node.js 12: replace the action."
       - kind: gha-runtime
         names: [node]
         version: "<24"
@@ -48,6 +95,6 @@ rules:
       set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled
       for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag
       inside a current major can still run on an older Node.js, so check the action's action.yml when a
-      workflow pins one.
+      workflow pins one. An action that is not in the rule's list is not reported.
     references:
       - https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
