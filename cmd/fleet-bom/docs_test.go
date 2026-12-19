@@ -13,6 +13,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/alexremn/fleet-bom/catalog"
 	"github.com/alexremn/fleet-bom/internal/shellwords"
 )
 
@@ -148,6 +149,15 @@ func TestDocumentedFlagsExist(t *testing.T) {
 				t.Errorf("README.md uses %s, which does not exist: %s", name, line)
 			}
 		}
+	}
+}
+
+// TestTheREADMEGivesTheDateOfTheRules keeps the date in prose equal to the one
+// that the program prints.
+func TestTheREADMEGivesTheDateOfTheRules(t *testing.T) {
+	atRepositoryRoot(t)
+	if want := "The built-in rules state the facts as of " + catalog.AsOf + " and"; !strings.Contains(readFile(t, "README.md"), want) {
+		t.Errorf("README.md does not say %q", want)
 	}
 }
 

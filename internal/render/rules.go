@@ -12,6 +12,7 @@ import (
 
 type jsonRules struct {
 	SchemaVersion int        `json:"schema_version"`
+	BuiltInAsOf   string     `json:"built_in_as_of"`
 	Rules         []jsonRule `json:"rules"`
 }
 
@@ -23,8 +24,9 @@ type jsonRule struct {
 	Title    string         `json:"title"`
 }
 
-// Rules writes the rule list of "catalog list"; format is "human" or "json".
-func Rules(w io.Writer, format string, rules []*model.Rule) error {
+// Rules writes the rule list of "catalog list"; format is "human" or "json" and
+// asOf the date of the built-in rules.
+func Rules(w io.Writer, format string, rules []*model.Rule, asOf string) error {
 	var out bytes.Buffer
 	switch format {
 	case "human":
@@ -38,8 +40,9 @@ func Rules(w io.Writer, format string, rules []*model.Rule) error {
 		for _, line := range align(rows) {
 			writeLine(&out, line)
 		}
+		fmt.Fprintf(&out, "\nThe built-in rules state the facts as of %s.\n", asOf)
 	case "json":
-		list := jsonRules{SchemaVersion: schemaVersion, Rules: make([]jsonRule, len(rules))}
+		list := jsonRules{SchemaVersion: schemaVersion, BuiltInAsOf: asOf, Rules: make([]jsonRule, len(rules))}
 		for i, r := range rules {
 			list.Rules[i] = jsonRule{r.ID, r.Severity, r.Category, r.Source, r.Title}
 		}

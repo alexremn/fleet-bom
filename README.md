@@ -178,6 +178,8 @@ GHA-DEPRECATED-NODE     high      deprecation   embedded  Common GitHub Actions 
 K8S-1.38-REMOVED-GATES  high      feature-gate  embedded  Feature gates removed in Kubernetes 1.38
 NODE-26-JSON-PARSE      critical  cve           embedded  Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)
 PHP-8.2-EOL             medium    eol           embedded  PHP 8.2 reaches end of life on 2026-12-31
+
+The built-in rules state the facts as of 2026-12-19.
 ```
 
 Deprecated Kubernetes `apiVersion`s are in the inventory, but no built-in rule selects them: use a custom rule like

@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/alexremn/fleet-bom/catalog"
 )
 
 // result is what one run leaves behind.
@@ -113,19 +115,21 @@ func decode(t *testing.T, res result) report {
 
 // Content that the tests use. The severity is that of the seed rule.
 const (
-	criticalNvmrc   = "26.1.0\n"                                   // NODE-26-JSON-PARSE, critical
-	mediumDocker    = "FROM php:8.2.27\n"                          // PHP-8.2-EOL, medium
-	cleanNvmrc      = "24.11.0\n"                                  // nothing
-	brokenPackage   = `{"engines": {"node": `                      // parse-error
-	unresolvedImage = "ARG IMAGE\nFROM $IMAGE\nFROM node:24.1.0\n" // one note, no finding
+	criticalNvmrc   = "26.1.0\n"                                                        // NODE-26-JSON-PARSE, critical
+	mediumTerraform = "resource \"aws_eks_cluster\" \"x\" {\n  version = \"1.33\"\n}\n" // EKS-EOL-VERSIONS, medium
+	cleanNvmrc      = "24.11.0\n"                                                       // nothing
+	brokenPackage   = `{"engines": {"node": `                                           // parse-error
+	unresolvedImage = "ARG IMAGE\nFROM $IMAGE\nFROM node:24.1.0\n"                      // one note, no finding
 )
 
-func TestVersionPrintsNameAndVersion(t *testing.T) {
-	res := invoke(t, "version")
+func TestVersionPrintsTheVersionAndTheDateOfTheRules(t *testing.T) {
+	for _, arg := range []string{"version", "--version"} {
+		res := invoke(t, arg)
 
-	wantCode(t, res, exitClean)
-	if res.stdout != "fleet-bom dev\n" {
-		t.Errorf("stdout = %q", res.stdout)
+		wantCode(t, res, exitClean)
+		if want := "fleet-bom dev\nbuilt-in rules as of " + catalog.AsOf + "\n"; res.stdout != want {
+			t.Errorf("%s: stdout = %q, want %q", arg, res.stdout, want)
+		}
 	}
 }
 
