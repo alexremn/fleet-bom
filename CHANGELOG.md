@@ -29,9 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - A user name, password or query in an address of a scanned file, such as the `repository` of a chart dependency or
-  `FROM user:password@host/node:26.1.0`, was printed in reports, notes and warnings. All outputs now leave it out. Text that is not a valid address can still keep
-  it, and so can a user name without `https://` before a host without a dot or port (`token@registry/node:26`) or without a
-  path (`token@charts.example.com`).
+  `FROM user:password@host/node:26.1.0`, was printed in reports, notes and warnings. All outputs now leave it out.
+  Text that is not a valid address can still keep it, and so can a user name without `https://` before a host without a
+  dot or port (`token@registry/node:26`) or without a path (`token@charts.example.com`).
 
 ### Fixed
 
