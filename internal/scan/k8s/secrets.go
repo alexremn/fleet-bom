@@ -32,7 +32,7 @@ var (
 	// imageKeys say that the value is an image. One that ends in such a word,
 	// as "sidecarImage" does and "github" does not, can still be about another
 	// thing: "signingKeyForImage".
-	imageKeys     = regexp.MustCompile(`^(?:image|imageName|image_name|repository|repo|registry)$`)
+	imageKeys     = regexp.MustCompile(`^(?:image|image_?(?:[nN]ame|[rR]epo|[rR]epository)|repository|repo|registry)$`)
 	imageKeysLike = regexp.MustCompile(`[a-z0-9](?:Image|Repository|Repo|Registry)$`)
 	// imageForm has words like "nodejs22" and not like "x8kf2q".
 	imageForm = regexp.MustCompile(`^(?:docker://)?` + imagePath + `(?::\d{1,5})?(?:/` + imagePath + `)*(?::([A-Za-z0-9_.-]+))?(?:@sha256:[0-9a-f]{64})?$`)

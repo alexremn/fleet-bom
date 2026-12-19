@@ -117,3 +117,27 @@ spec:
 	got.expect(t, "argo.yaml", model.KindChart, want{"redis-17", "redis 17.0.0"})
 	got.expectWarnings(t)
 }
+
+// As in "kustomize edit set image", an asterisk keeps the current value.
+func TestAsteriskInAnImageOfArgoCDKeepsTheCurrentValue(t *testing.T) {
+	got := extract(t, files{"app.yaml": `apiVersion: argoproj.io/v1alpha1
+kind: Application
+spec:
+  source:
+    kustomize:
+      images:
+        - node=*:26.3.0
+        - ghcr.io/acme/php=*:8.2@*
+        - web=ruby:*
+        - python=*@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+        - redis=*:*
+        - "*:1.0.0"
+`})
+	got.expect(t, "app.yaml", model.KindImage, want{"node=", "node 26.3.0"}, want{"php=", "php 8.2"}, want{"web=", "ruby ?"}, want{"python=", "python ?"})
+	got.expectWarnings(t, "unresolved app.yaml:12 image name is not static: ")
+}
+
+func TestArgoCDSourceInPlainYAMLIsRead(t *testing.T) {
+	got := extract(t, files{"apps.yaml": "source:\n  repoURL: https://charts.example.com\n  chart: redis\n  targetRevision: 17.0.0\n"})
+	got.expect(t, "apps.yaml", model.KindChart, want{"17.0.0", "redis 17.0.0"})
+}
