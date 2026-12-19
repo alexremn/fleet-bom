@@ -39,9 +39,9 @@ References:
 
 - <https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html>
 
-## HIGH: GHA-DEPRECATED-NODE: GitHub Actions that run on Node.js 20 or older
+## HIGH: GHA-DEPRECATED-NODE: Common GitHub Actions that run on Node.js 20 or older
 
-> Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.
+> Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one. An action that is not in the rule's list is not reported.
 
 | Match | Location | Component | Version | Owners | Notes |
 |---|---|---|---|---|---|

@@ -174,7 +174,7 @@ Notes are counted on stderr, listed by `-o json`, and do not change the exit cod
 $ fleet-bom catalog list
 ID                      SEVERITY  CATEGORY      SOURCE    TITLE
 EKS-EOL-VERSIONS        high      eol           embedded  Amazon EKS Kubernetes version out of standard support
-GHA-DEPRECATED-NODE     high      deprecation   embedded  GitHub Actions that run on Node.js 20 or older
+GHA-DEPRECATED-NODE     high      deprecation   embedded  Common GitHub Actions that run on Node.js 20 or older
 K8S-1.38-REMOVED-GATES  high      feature-gate  embedded  Feature gates removed in Kubernetes 1.38
 NODE-26-JSON-PARSE      critical  cve           embedded  Node.js 26 JSON.parse memory corruption, remote code execution (CVE-2026-143945)
 PHP-8.2-EOL             medium    eol           embedded  PHP 8.2 reaches end of life on 2026-12-31
@@ -328,7 +328,9 @@ Read only in part:
   PEP 440 range) are treated as releases only, so a rule or query that selects only prereleases does not match them.
 - In a workflow, `container: ${{ matrix.x }}` where `x` is an object is a note. What workflows of other
   repositories pass to a reusable workflow is not known.
-- `GHA-DEPRECATED-NODE` compares major versions. An old exact tag within a current major can still use an old Node.js.
+- `GHA-DEPRECATED-NODE` knows the common actions listed in [its file](catalog/gha-deprecated-node.yaml). Any other
+  published action is in the inventory, but is not reported and gives no note. It compares major versions: an old exact
+  tag within a current major can still use an old Node.js.
 
 Local and remote scans differ:
 

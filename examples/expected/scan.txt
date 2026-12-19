@@ -24,7 +24,7 @@ HIGH  EKS-EOL-VERSIONS  Amazon EKS Kubernetes version out of standard support
              Out of support: extended support for 1.31 ended on 2026-11-26. AWS upgrades such control planes automatically.
   fix: Upgrade the cluster to a version in standard support (1.35, 1.36 or 1.37 as of 2026-12-19), one minor version at a time.
 
-HIGH  GHA-DEPRECATED-NODE  GitHub Actions that run on Node.js 20 or older
+HIGH  GHA-DEPRECATED-NODE  Common GitHub Actions that run on Node.js 20 or older
   confirmed  payments-api:.github/workflows/ci.yml:37      gha-action actions/checkout 11bd71901bbe5b1630ceea73d27597364c9af683 (version from the comment after the pinned commit)  @acme/platform @acme/payments
              First major on Node.js 24: v5.
   confirmed  payments-api:.github/workflows/ci.yml:69      gha-action docker/build-push-action v6                                                                                   @acme/platform @acme/payments
@@ -35,7 +35,7 @@ HIGH  GHA-DEPRECATED-NODE  GitHub Actions that run on Node.js 20 or older
              First major on Node.js 24: v5.
   confirmed  web-frontend:.github/workflows/test.yml:37    gha-action actions/setup-node v4                                                                                         @acme/web
              First major on Node.js 24: v5.
-  fix: Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one.
+  fix: Move each action to the major version named in the finding's note, or later. For an action of your own, set runs.using to node24. Node.js 24 has been the runner default since 2026-06-16 and Node.js 20 was scheduled for removal from the runner on 2026-09-23. The rule compares major versions only: an older exact tag inside a current major can still run on an older Node.js, so check the action's action.yml when a workflow pins one. An action that is not in the rule's list is not reported.
 
 HIGH  K8S-1.38-REMOVED-GATES  Feature gates removed in Kubernetes 1.38
   confirmed  platform-infra:k8s/control-plane/kube-apiserver.yaml:26           k8s-feature-gate DynamicResourceAllocation=true (--feature-gates flag)        @acme/platform @acme/sre
