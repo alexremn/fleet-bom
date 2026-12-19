@@ -17,7 +17,7 @@ as `repository:file:line` with the owner from CODEOWNERS. It reads:
   templates, values files of any name, the version in an eksctl `ClusterConfig`, Kustomize `images:` and `helmCharts:`.
   The charts of Argo CD Applications and ApplicationSets and of Flux HelmReleases.
 - **Other YAML files**: the `image` keys, for example of docker-compose, GitLab CI and CircleCI. In any YAML file, values
-  files included, also the pairs `repository` and `tag`, and `imageName` and `imageTag`.
+  files included, also the pairs `repository` and `tag`, and `imageName`, `imageRepository` or `imageRepo` and `imageTag`.
 - **Terraform, OpenTofu and Terragrunt** (`*.tf`, `*.tofu`, `*.hcl`, with `*.tfvars` and `*.tfvars.json`): provider
   constraints, EKS, RDS and Aurora versions, the charts of `helm_release`, Lambda runtimes, ECS and Cloud Run images, feature gates in user data.
   Module and Terragrunt inputs with an image: `image`, `image_uri`, `*_image`, or a name and tag pair such as
@@ -162,10 +162,17 @@ cannot be fetched in full. The caps are 10 MiB for a file, 256 MiB for a remote 
 Terraform code of one directory. The report is still printed, with a warning for each problem on stderr. Put files
 that need no scan in an ignore file. Finding nothing that could be scanned is an error too.
 
-Templates of Helm, Jinja, ERB and similar tools are often not valid YAML before a tool fills them in. Outside of values
-files, such a file is read line by line, which gives a note and not an incomplete scan. fleet-bom takes a YAML file for
-a template when it finds an expression or a placeholder where YAML cannot hold one. A broken YAML file that names no
-image, chart, `apiVersion` or feature gate is not parsed and gives no warning.
+A template is often not valid YAML before a tool fills it in. Outside of values files, a template is read line by line,
+which gives a note and not an incomplete scan. These styles are recognised, where YAML cannot hold them:
+
+- `{{ }}` of Helm, Go templates, Jinja and Mustache, at the start of a line or value or after a closed value;
+- `{% %}` and `{# #}` of Jinja, `<% %>` of ERB, `%{ if }` and a line with only `${ }` of `templatefile()`;
+- `[% %]` on a line of its own, and `[[ ]]` with a statement of Go templates (`[[ if .x ]]`, `[[ end ]]`);
+- the placeholders `@NAME@` and `%NAME%` as a value.
+
+A file in another style, such as `<< >>` or Velocity, that is not valid YAML is reported as a broken one and makes the
+scan incomplete: put it in an ignore file. A broken YAML file that names no image, chart, `apiVersion` or feature gate
+is not parsed and gives no warning.
 
 An image name that cannot be resolved is a note, and so is a directory that looks like a repository of its own.
 Notes are counted on stderr, listed by `-o json`, and do not change the exit code.
@@ -261,6 +268,9 @@ Helm values and Terraform variables can hold secrets. A version that comes from 
 a version. An image name from a values or variable file is replaced by the expression that refers to it, for example
 `${var.repo}`, unless it is a well-known image or the value of a Helm key that is reported anyway, such as
 `repository`. Queries and rules still match the real name.
+
+User name, password, query and fragment are removed from every address, wherever it comes from:
+`https://user:password@host/x?token=...` is shown as `https://host/x`.
 
 - `json` has a `schema_version`, and is the only format that gives the text of each note.
 - `csv` does not say that a scan was incomplete; check the exit code. A cell that starts with `=`, `+`, `-` or `@`,
