@@ -11,6 +11,8 @@ import (
 	"os"
 	"os/signal"
 	"runtime"
+	"runtime/debug"
+	"strings"
 
 	"github.com/alexremn/fleet-bom/internal/model"
 	"github.com/alexremn/fleet-bom/internal/scan/dockerfile"
@@ -22,6 +24,21 @@ import (
 
 // version is set at build time with -ldflags "-X main.version=...".
 var version = "dev"
+
+func init() {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		version = versionOf(version, info.Main.Version)
+	}
+}
+
+// versionOf prefers the stamped version; go install sets none, but records the
+// version of the module.
+func versionOf(stamped, module string) string {
+	if stamped != "dev" || module == "" || module == "(devel)" {
+		return stamped
+	}
+	return strings.TrimPrefix(module, "v")
+}
 
 // Exit codes.
 const (
