@@ -25,6 +25,11 @@ func TestUserInfoAndQueryOfAURLAreDropped(t *testing.T) {
 		"u:pass@host/node:26.1.0":                            "host/node:26.1.0",
 		"u:pa/ss@host:5000/node:26@sha256:00ff":              "host:5000/node:26@sha256:00ff",
 		"FROM u:pass@host/node":                              "FROM host/node",
+		"FROM ghp_token@ghcr.io/acme/node:26.1.0":            "FROM ghcr.io/acme/node:26.1.0",
+		"ghp_token@host:5000/x":                              "host:5000/x",
+		"repo: 'ghp_token@charts.example.com/x'":             "repo: 'charts.example.com/x'",
+		"ghp_token@localhost/x":                              "localhost/x",
+		"ghp_token@10.0.0.5/x":                               "10.0.0.5/x",
 		"redis?token=abc":                                    "redis",
 		"host/x?token=abc":                                   "host/x",
 		"https://u:pass@a/x https://v:word@b/y?z https://c/": "https://a/x https://b/y https://c/",
@@ -41,6 +46,7 @@ func TestTextWithoutCredentialsIsKept(t *testing.T) {
 		"host:5000/acme/node@sha256:00ff", "actions/checkout@v4", "https://host:8443/a@b/c", "https://host:${PORT}/x",
 		"https://host:{{ .port }}/x", "git@github.com:acme/web.git", "oci://host/charts/web:1.2.3", "what? a=b",
 		"@acme/platform", "me@example.com", "${X:-y}@sha256:00ff", "${X:?a=b}",
+		"node@26.1.0/bin", "actions/cache/save@v4.2/x", "@acme/ui@1.2.3/dist", "python@3.12/site", "npm:node@26.1.0",
 	} {
 		if got := redact.URLs(text); got != text {
 			t.Errorf("URLs(%q) = %q", text, got)

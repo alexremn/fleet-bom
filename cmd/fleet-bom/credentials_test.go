@@ -28,6 +28,7 @@ func TestCredentialsInAddressesReachNoOutput(t *testing.T) {
 		{"Terraform note", "a.tf", "resource \"aws_lambda_function\" \"l\" {\n  runtime = \"nodejs-" + u + "-${var.z}\"\n}\n", ""},
 		{"Terraform versions", "a.tf", "resource \"aws_db_instance\" \"d\" {\n  engine = \"postgres\"\n  engine_version = \"" + q + "\"\n}\n", "platform,postgres,"},
 		{"FROM", "Dockerfile", "FROM " + image + "\n", "image,node,26.1.0,h.example.com/node:26.1.0"},
+		{"FROM with a token as the user name", "Dockerfile", "FROM hunter2@h.example.com/node:26.1.0\n", "image,node,26.1.0,h.example.com/node:26.1.0"},
 		{"FROM with a digest", "Dockerfile", "FROM u:hunter2@h.example.com/node:26.1.0@sha256:" + strings.Repeat("0a", 32) + "\n", "image,node,26.1.0,h.example.com/node:26.1.0@sha256:0a0a"},
 		{"FROM that is not resolved", "Dockerfile", "FROM " + q + "\nFROM " + u + "/${NOPE}\n", ""},
 		{"COPY --from", "Dockerfile", "FROM scratch\nCOPY --from=" + image + " /a /b\n", "image,node,26.1.0,"},

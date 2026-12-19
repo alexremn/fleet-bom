@@ -13,6 +13,9 @@ var (
 	// userInfo is "user:password@" before a host with a path, without a scheme,
 	// as in an image reference. A digest (@sha256:...) has no "/".
 	userInfo = regexp.MustCompile(`(^|[\s"'=,(\[{])[^\s"'/@:=,(\[{]+:[^\s"/][^\s"]*@([\w.-]+(?::\d+)?/)`)
+	// userName is the same without a password, where a token can stand. The host
+	// must look like one, because "name@1.2.3/path" is a version.
+	userName = regexp.MustCompile(`(^|[\s"'=,(\[{])[^\s"'/@:=,(\[{]+@((?:(?:[\w-]+\.)+[a-zA-Z][\w-]+|\d+(?:\.\d+){3}|localhost|[\w.-]+:\d+)(?::\d+)?/)`)
 	// parameters are "?name=value" after a path or name without a scheme, but
 	// not the message in "${NAME:?text}".
 	parameters = regexp.MustCompile(`([^\s"?:])\?[\w.%\[\]-]+=[^\s"]*`)
@@ -29,6 +32,7 @@ func URLs(s string) string {
 	}
 	s = address.ReplaceAllStringFunc(s, cleaned)
 	s = userInfo.ReplaceAllString(s, "$1$2")
+	s = userName.ReplaceAllString(s, "$1$2")
 	return parameters.ReplaceAllString(s, "$1")
 }
 
