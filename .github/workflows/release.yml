@@ -56,6 +56,12 @@ jobs:
           check-latest: true
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      # Not a hook of goreleaser, which would give it the tokens of that step.
+      # mousetrap is linked on Windows only, so it has to be named.
+      - name: licences of the linked modules
+        run: >-
+          go run github.com/google/go-licenses/v2@v2.0.1 save
+          ./cmd/fleet-bom github.com/inconshreveable/mousetrap --save_path third_party_licenses
       - name: release notes from the changelog
         run: |
           awk -v head="## [${GITHUB_REF_NAME#v}]" '

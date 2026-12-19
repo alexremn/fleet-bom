@@ -5,8 +5,6 @@ project_name: fleet-bom
 before:
   hooks:
     - go mod tidy
-    # The licence texts of the linked modules, which the archives include.
-    - go run github.com/google/go-licenses/v2@v2.0.1 save ./cmd/fleet-bom --save_path third_party_licenses --force
 
 builds:
   - id: fleet-bom
@@ -33,6 +31,7 @@ archives:
       - LICENSE
       - README.md
       - CHANGELOG.md
+      # Written by a step of release.yml.
       - third_party_licenses/**/{LICENSE,NOTICE}*
     name_template: >-
       {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
