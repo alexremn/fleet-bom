@@ -29,7 +29,10 @@ var (
 	// referenceHost is the same when only a host follows. It must look like one,
 	// because "name@text" can be a wrong version.
 	referenceHost = regexp.MustCompile(user + `((?:[\w-]+\.)+[a-zA-Z][a-zA-Z-]+(?::[\w.-]+)?(?:[\s"']|$))`)
-	digest        = regexp.MustCompile(`@[a-z0-9]+:[0-9a-fA-F]+[^/@]*$`)
+	// imageUser is the same after "docker://" or "oci://". A token can hold "/",
+	// and nothing after "?" or "#" is a host.
+	imageUser = regexp.MustCompile(`^[^?#]*@([^@?#/]*/|(?:[\w-]+\.)+[a-zA-Z][a-zA-Z-]+(?::[\w.-]+)?(?:[^\w.:@-]|$))`)
+	digest    = regexp.MustCompile(`@[a-z0-9]+:[0-9a-fA-F]+[^/@]*$`)
 	// port is what may follow the host: a number or a placeholder.
 	port = regexp.MustCompile(`:(?:\d*|[$%{\x{FFFD}].*)$`)
 )
@@ -75,10 +78,8 @@ func cleaned(url string) string {
 	if at := digest.FindStringIndex(rest); at != nil && isImage {
 		rest, pin = rest[:at[0]], rest[at[0]:]
 	}
-	if isImage { // an "@" before a "/" has no other meaning, so a token can hold "/"
-		named, _, _ := strings.Cut(strings.ReplaceAll(rest, "#", "?"), "?")
-		path := strings.LastIndexByte(named, '/') + 1
-		rest = rest[strings.LastIndexByte(named[:path], '@')+1:]
+	if isImage {
+		rest = imageUser.ReplaceAllString(rest, "$1")
 	}
 	host := rest
 	if end := strings.IndexAny(rest, "/?#"); end >= 0 {

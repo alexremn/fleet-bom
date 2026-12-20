@@ -65,6 +65,10 @@ func TestUserInfoOfAReferenceIsDroppedBeforeAnyHost(t *testing.T) {
 		"oci://to/ken@registry/charts":              "oci://registry/charts",
 		"oci://registry/charts?t=a@b/secret":        "oci://registry/charts",
 		"oci://to/ken@registry/x?t=a@b/secret":      "oci://registry/x",
+		"docker://to/ken@ghcr.io":                   "docker://ghcr.io",
+		"docker://u:to/ken@ghcr.io:443":             "docker://ghcr.io:443",
+		"'oci://to/ken@ghcr.io'":                    "'oci://ghcr.io'",
+		"oci://to/ken@ghcr.io?t=a@b.example/secret": "oci://ghcr.io",
 		`"token@registry/node:${var.tag}"`:          `"registry/node:${var.tag}"`,
 		`var.x ? "token@registry/a" : "t@other/b"`:  `var.x ? "registry/a" : "other/b"`,
 		"tok${X}en@registry/node":                   "registry/node",
@@ -94,6 +98,7 @@ func TestReferenceWithoutCredentialsIsKept(t *testing.T) {
 		"${USER}@registry/node", "@acme", "git@github.com:acme/web.git", "redis-17.0.0.tgz",
 		"node@1.0.rc1", "node@v1.2.x", "https://host/a@b/c", "acme/node:26@${DIGEST}", "${REGISTRY}/acme/node:26",
 		"docker://acme/node@sha256:00ff", "docker://acme/node@${DIGEST}", "oci://registry/charts/web",
+		"docker://acme/node@latest", "docker://acme/node@v1.2.x", "docker://acme/node@26.1.0",
 	} {
 		if got := redact.Reference(text); got != text {
 			t.Errorf("Reference(%q) = %q", text, got)
