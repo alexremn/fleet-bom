@@ -19,7 +19,14 @@ var (
 	// parameters are "?name=value" after a path or name without a scheme, but
 	// not the message in "${NAME:?text}".
 	parameters = regexp.MustCompile(`([^\s"?:])\?[\w.%\[\]-]+=[^\s"]*`)
-	digest     = regexp.MustCompile(`@[a-z0-9]+:[0-9a-fA-F]+[^/@]*$`)
+	// referenceUser is what stands before the host in an image or chart
+	// reference, where "@" before a "/" has no other meaning. It is not the end
+	// of an expression, "${USER}@".
+	referenceUser = regexp.MustCompile(`(^|[\s"'])[^\s"'@/]*[^\s"'@/}]@([\w.-]+(?::\d+)?/)`)
+	// referenceHost is the same when only a host follows. It must look like one,
+	// because "name@text" can be a wrong version.
+	referenceHost = regexp.MustCompile(`(^|[\s"'])(?:[^\s"'@/]*[^\s"'@/}]|[^\s"'@/:]+:[^\s"']*)@((?:[\w-]+\.)+[a-zA-Z][\w-]+(?::[\w.-]+)?(?:[\s"']|$))`)
+	digest        = regexp.MustCompile(`@[a-z0-9]+:[0-9a-fA-F]+[^/@]*$`)
 	// port is what may follow the host: a number or a placeholder.
 	port = regexp.MustCompile(`:(?:\d*|[$%{\x{FFFD}].*)$`)
 )
@@ -34,6 +41,27 @@ func URLs(s string) string {
 	s = userInfo.ReplaceAllString(s, "$1$2")
 	s = userName.ReplaceAllString(s, "$1$2")
 	return parameters.ReplaceAllString(s, "$1")
+}
+
+// Reference is URLs for text that holds references to images or charts. There a
+// token can stand before any host: "token@registry/node". In other text that
+// could be a version, "node@latest/bin", or a mail address.
+func Reference(s string) string {
+	s = URLs(s)
+	if !strings.Contains(s, "@") {
+		return s
+	}
+	s = referenceUser.ReplaceAllString(s, "$1$2")
+	return referenceHost.ReplaceAllString(s, "$1$2")
+}
+
+// Repository is Reference for the address of a chart repository and nothing
+// else, so that also "token@registry" has a host.
+func Repository(s string) string {
+	if strings.HasSuffix(s, "/") {
+		return Reference(s)
+	}
+	return strings.TrimSuffix(Reference(s+"/"), "/")
 }
 
 func cleaned(url string) string {

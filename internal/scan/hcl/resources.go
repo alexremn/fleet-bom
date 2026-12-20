@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/hcl/v2/hclsyntax"
 
 	"github.com/alexremn/fleet-bom/internal/model"
+	"github.com/alexremn/fleet-bom/internal/redact"
 	"github.com/alexremn/fleet-bom/internal/version"
 )
 
@@ -86,7 +87,15 @@ func (x *extraction) note(rng hcl.Range, message string) {
 }
 
 // raw returns an expression as written, without the quotes of a string.
-func (x *extraction) raw(expr hclsyntax.Expression) string {
+func (x *extraction) raw(expr hclsyntax.Expression) string { return clean(x.asWritten(expr)) }
+
+// reference is raw for the reference to an image or a chart.
+func (x *extraction) reference(expr hclsyntax.Expression) string {
+	s := x.asWritten(expr)
+	return clean(redact.Reference(s[:min(len(s), maxRead)]))
+}
+
+func (x *extraction) asWritten(expr hclsyntax.Expression) string {
 	if x.variableFiles[expr.Range().Filename] { // it can hold a secret
 		return "value in a variable file"
 	}
@@ -94,7 +103,7 @@ func (x *extraction) raw(expr hclsyntax.Expression) string {
 	if _, isTemplate := expr.(*hclsyntax.TemplateExpr); isTemplate && len(s) > 2 && s[0] == '"' {
 		s = s[1 : len(s)-1]
 	}
-	return clean(s)
+	return s
 }
 
 // via explains a value: what it depends on when part of it is unknown, else
@@ -274,6 +283,9 @@ func (x *extraction) versionOf(v entry) text {
 
 func (x *extraction) addVersion(c model.Component, v entry, why string) {
 	c.Raw = x.raw(v.expr)
+	if c.Kind == model.KindChart {
+		c.Raw = x.reference(v.expr)
+	}
 	rng := v.expr.Range()
 	x.add(c, rng.Filename, rng.Start.Line, via(v.expr, why))
 }
@@ -323,7 +335,7 @@ func (x *extraction) chart(s settings) {
 		return // a directory such as "./", whose Chart.yaml has the name
 	}
 	if strings.Contains(name, unresolved) {
-		x.note(chart.expr.Range(), "chart not resolved statically: "+x.raw(chart.expr)+": "+t.why)
+		x.note(chart.expr.Range(), "chart not resolved statically: "+x.reference(chart.expr)+": "+t.why)
 		return
 	}
 	at, ver, spec, why := chart, "", version.Unknown("no version set (Helm takes the latest)"), ""
@@ -336,7 +348,7 @@ func (x *extraction) chart(s settings) {
 	}
 	c := model.New(model.KindChart, clean(name), ver, spec)
 	if t.isReferenced() {
-		c = hide(c, c.Name, x.raw(chart.expr))
+		c = hide(c, c.Name, x.reference(chart.expr))
 	}
 	x.addVersion(c, at, why)
 }

@@ -213,7 +213,7 @@ func (s *sanitiser) unresolved(pos int, isBlock bool) {
 	switch {
 	case key == nil:
 	case key[1] == "image":
-		s.notes = append(s.notes, sourceNote{start, "image name is templated: " + model.ClipRaw(restOfLine(s.src[start:]))})
+		s.notes = append(s.notes, sourceNote{start, "image name is templated: " + model.ClipReference(restOfLine(s.src[start:]))})
 	case isGateKey(key[1]):
 		s.notes = append(s.notes, sourceNote{start, noteTemplatedGates})
 	}

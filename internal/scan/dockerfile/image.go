@@ -23,14 +23,14 @@ func (f *file) image(ref, instruction string, line, stages int) {
 	}
 	c, ok := resolve(x)
 	if !ok {
-		message := "image " + strconv.Quote(model.ClipRaw(ref)) + " of " + instruction + " is not resolved"
+		message := "image " + strconv.Quote(model.ClipReference(ref)) + " of " + instruction + " is not resolved"
 		if via := x.via(); via != "" {
 			message += ": " + via
 		}
 		f.warn(model.NoteUnresolved, line, message)
 		return
 	}
-	f.add(c, ref, x.via(), line)
+	f.add(c, model.ClipReference(ref), x.via(), line)
 }
 
 // resolve parses the reference with the unknown parts marked. An unknown prefix

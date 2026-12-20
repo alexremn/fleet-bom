@@ -17,7 +17,7 @@ var packagedChart = regexp.MustCompile(`^(.+?)-(v?\d+\.\d+\.\d+(?:[-+].*)?)$`)
 // stands for, and the version when it is in the name of a package
 // ("redis-17.0.0.tgz"). The name is "" when the reference has none ("./").
 func ChartName(ref string) (name, ver string) {
-	ref, _, _ = strings.Cut(redact.URLs(strings.TrimSpace(ref)), "?")
+	ref, _, _ = strings.Cut(redact.Reference(strings.TrimSpace(ref)), "?")
 	name = path.Base(ref)
 	if name == "." || name == ".." || name == "/" {
 		return "", ""

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- A token that stands as the user name of an image or chart reference is left out of all outputs also when the host is a
+  short name (`FROM token@registry/node:26.1.0`) or when nothing follows the host (`repo: token@charts.example.com`).
+  `FROM token@ghcr.io` was reported as an image with the token as its name; it names no image and is now a note.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added

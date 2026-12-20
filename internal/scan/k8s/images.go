@@ -12,6 +12,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/alexremn/fleet-bom/internal/model"
+	"github.com/alexremn/fleet-bom/internal/redact"
 	"github.com/alexremn/fleet-bom/internal/version"
 )
 
@@ -133,6 +134,7 @@ func (d *document) argoImages(images *yaml.Node) {
 			n.Value = value
 			return []*yaml.Node{&n}
 		}
+		ref = redact.Reference(ref)
 		name, tag := splitTag(ref)
 		_, digest, _ := strings.Cut(ref, "@")
 		d.kustomizedImage(fields{"name": part(current), "newName": part(name), "newTag": part(tag), "digest": part(digest)})
@@ -305,7 +307,7 @@ func (d *document) embeddedImages(n *yaml.Node, p place) {
 		if isMapping || !isSomethingElse(substitution.ReplaceAllString(value, model.Unknown)) {
 			content := strings.TrimSpace(n.Value[span[0]:span[1]])
 			offset := d.contentOffset(n, line)
-			d.note(offset, "image in embedded text is not read: "+model.ClipRaw(d.text.quote(offset, content)))
+			d.note(offset, "image in embedded text is not read: "+model.ClipReference(d.text.quote(offset, content)))
 		}
 	}
 }

@@ -9,6 +9,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/alexremn/fleet-bom/internal/model"
+	"github.com/alexremn/fleet-bom/internal/redact"
 )
 
 // reference is an image reference in parts.
@@ -51,6 +52,7 @@ func (d *document) newHiddenImage(ref, actual, shown, raw string, n *yaml.Node) 
 	if len(ref) > maxReference {
 		return model.Component{}, false
 	}
+	raw, shown = model.ClipReference(raw), redact.Reference(shown)
 	static := substitution.ReplaceAllString(ref, model.Unknown)
 	if isSomethingElse(static) {
 		return model.Component{}, false
@@ -63,7 +65,7 @@ func (d *document) newHiddenImage(ref, actual, shown, raw string, n *yaml.Node) 
 		}
 	}
 	if ok {
-		c.Raw = model.ClipRaw(raw)
+		c.Raw = raw
 		return c, true
 	}
 	if isPlaceholder(ref) {
@@ -71,7 +73,7 @@ func (d *document) newHiddenImage(ref, actual, shown, raw string, n *yaml.Node) 
 		if d.text.segments != nil {
 			problem = "image name is templated: "
 		}
-		d.note(d.offset(n), problem+model.ClipRaw(raw))
+		d.note(d.offset(n), problem+raw)
 	}
 	return c, false
 }

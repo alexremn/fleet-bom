@@ -53,3 +53,59 @@ func TestTextWithoutCredentialsIsKept(t *testing.T) {
 		}
 	}
 }
+
+func TestUserInfoOfAReferenceIsDroppedBeforeAnyHost(t *testing.T) {
+	for text, want := range map[string]string{
+		"token@registry/acme/node:26.1.0":          "registry/acme/node:26.1.0",
+		"token@registry/node:26@sha256:00ff":       "registry/node:26@sha256:00ff",
+		"dG9rZW4=@registry/node":                   "registry/node",
+		"docker://token@registry/node":             "docker://registry/node",
+		`"token@registry/node:${var.tag}"`:         `"registry/node:${var.tag}"`,
+		`var.x ? "token@registry/a" : "t@other/b"`: `var.x ? "registry/a" : "other/b"`,
+		"tok${X}en@registry/node":                  "registry/node",
+		"u:pass@registry/node":                     "registry/node",
+		"token@ghcr.io":                            "ghcr.io",
+		"u:pass@ghcr.io":                           "ghcr.io",
+		"token@ghcr.io:443":                        "ghcr.io:443",
+		"token@ghcr.io:26.1.0":                     "ghcr.io:26.1.0",
+	} {
+		if got := redact.Reference(text); got != want {
+			t.Errorf("Reference(%q) = %q, want %q", text, got, want)
+		}
+	}
+}
+
+func TestReferenceWithoutCredentialsIsKept(t *testing.T) {
+	for _, text := range []string{
+		"", "node:26.1.0@sha256:00ff", "node@sha256:0011", "host:5000/acme/node@sha256:00ff", "registry/node:26",
+		"node@26.1.0", "node@latest", "node@${DIGEST}", "node@{{ .Values.digest }}", "{{ .Values.user }}@registry/node",
+		"${USER}@registry/node", "@acme", "git@github.com:acme/web.git", "redis-17.0.0.tgz",
+	} {
+		if got := redact.Reference(text); got != text {
+			t.Errorf("Reference(%q) = %q", text, got)
+		}
+	}
+}
+
+func TestUserInfoOfARepositoryIsDroppedAlsoWhenNothingFollowsTheHost(t *testing.T) {
+	for text, want := range map[string]string{
+		"token@c.example.com":      "c.example.com",
+		"token@registry":           "registry",
+		"token@registry:5000":      "registry:5000",
+		"u:pass@registry":          "registry",
+		"token@registry/":          "registry/",
+		"token@registry/charts":    "registry/charts",
+		"https://u:pass@h/x?t=a":   "https://h/x",
+		"https://h/x?token=abc":    "https://h/x",
+		"oci://token@registry":     "oci://registry",
+		"@acme":                    "@acme",
+		"alias:acme":               "alias:acme",
+		"https://h.example.com/x/": "https://h.example.com/x/",
+		"git@github.com:a/web.git": "git@github.com:a/web.git",
+		"":                         "",
+	} {
+		if got := redact.Repository(text); got != want {
+			t.Errorf("Repository(%q) = %q, want %q", text, got, want)
+		}
+	}
+}

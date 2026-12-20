@@ -271,7 +271,7 @@ a version. An image name from a values or variable file is replaced by the expre
 
 User name, password, query and fragment are removed from every address, wherever it comes from:
 `https://user:password@host/x?token=...` is shown as `https://host/x`. Text that is not a valid address can keep them, such as
-`//user:password@host/x` or a password with a space, `"` or `<` in it.
+`//user:password@host/x`, a password with a space, `"` or `<` in it, or `token@registry` where an image belongs.
 
 - `json` has a `schema_version`, and is the only format that gives the text of each note.
 - `csv` does not say that a scan was incomplete; check the exit code. A cell that starts with `=`, `+`, `-` or `@`,

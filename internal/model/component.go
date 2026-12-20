@@ -121,8 +121,15 @@ const maxRedacted = 16 << 10
 // ClipRaw makes source text fit for Component.Raw and messages: addresses
 // without credentials, "?" for Unknown, and at most 200 bytes, cut between two
 // characters.
-func ClipRaw(s string) string {
-	s = strings.ReplaceAll(redact.URLs(s[:min(len(s), maxRedacted)]), Unknown, "?")
+func ClipRaw(s string) string { return clip(redact.URLs(s[:min(len(s), maxRedacted)])) }
+
+// ClipReference is ClipRaw for text that holds references to images or charts.
+func ClipReference(s string) string {
+	return clip(redact.Reference(s[:min(len(s), maxRedacted)]))
+}
+
+func clip(s string) string {
+	s = strings.ReplaceAll(s, Unknown, "?")
 	if len(s) <= maxRaw {
 		return s
 	}

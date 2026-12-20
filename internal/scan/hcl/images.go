@@ -32,7 +32,7 @@ func (x *extraction) image(s imageSetting) {
 		if !ref.sure && x.written[ref.expr] {
 			continue // a loop over values that are reported where they are written
 		}
-		t, at, shown, refs := ref.text, s.value.expr, x.raw(s.value.expr), references(s.value.expr)
+		t, at, shown, refs := ref.text, s.value.expr, x.reference(s.value.expr), references(s.value.expr)
 		if _, tag := cutTag(t.value); tag == "" && s.tag.expr != nil {
 			t, at = withTag(t, x.versionOf(s.tag)), s.tag.expr
 			shown = model.ClipRaw(shown + ":" + x.raw(at))

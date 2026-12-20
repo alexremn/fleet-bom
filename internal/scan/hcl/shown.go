@@ -135,7 +135,7 @@ func (x *extraction) newImage(t text, file, shown, refs string) (c model.Compone
 		c.Version, c.Spec, isShown = ver, spec, isShown || ":"+ver == tag
 	}
 	if isShown && c.Raw != shown {
-		c.Raw = model.ClipRaw(name + tag)
+		c.Raw = model.ClipReference(name + tag)
 	}
 	return c, true
 }
@@ -156,7 +156,7 @@ func hide(c model.Component, name, shown string) model.Component {
 // cutTag separates the repository from ":tag", "@digest" or both.
 func cutTag(reference string) (repository, rest string) {
 	end := len(reference)
-	if at := strings.IndexByte(reference, '@'); at >= 0 {
+	if at := strings.LastIndexByte(reference, '@'); at > strings.LastIndexByte(reference, '/') { // else a user name
 		end = at
 	}
 	if colon := strings.LastIndexByte(reference[:end], ':'); colon > strings.LastIndexByte(reference[:end], '/') {
