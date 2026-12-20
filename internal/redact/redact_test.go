@@ -67,6 +67,13 @@ func TestUserInfoOfAReferenceIsDroppedBeforeAnyHost(t *testing.T) {
 		"token@ghcr.io":                            "ghcr.io",
 		"u:pass@ghcr.io":                           "ghcr.io",
 		"token@ghcr.io:443":                        "ghcr.io:443",
+		"to/ken+x=@registry/node:26":               "registry/node:26",
+		"to/ken@ghcr.io":                           "ghcr.io",
+		"to@ken@registry/node":                     "registry/node",
+		"token@$HOST/node:1":                       "$HOST/node:1",
+		"token@${var.host}/node:1":                 "${var.host}/node:1",
+		"u:pass@${var.host}:5000/node:1":           "${var.host}:5000/node:1",
+		"token@[::1]:5000/node":                    "[::1]:5000/node",
 		"token@ghcr.io:26.1.0":                     "ghcr.io:26.1.0",
 	} {
 		if got := redact.Reference(text); got != want {
@@ -80,6 +87,7 @@ func TestReferenceWithoutCredentialsIsKept(t *testing.T) {
 		"", "node:26.1.0@sha256:00ff", "node@sha256:0011", "host:5000/acme/node@sha256:00ff", "registry/node:26",
 		"node@26.1.0", "node@latest", "node@${DIGEST}", "node@{{ .Values.digest }}", "{{ .Values.user }}@registry/node",
 		"${USER}@registry/node", "@acme", "git@github.com:acme/web.git", "redis-17.0.0.tgz",
+		"node@1.0.rc1", "node@v1.2.x", "https://host/a@b/c", "acme/node:26@${DIGEST}", "${REGISTRY}/acme/node:26",
 	} {
 		if got := redact.Reference(text); got != text {
 			t.Errorf("Reference(%q) = %q", text, got)

@@ -8,6 +8,9 @@ import (
 	"strings"
 )
 
+// user is "token@" or "user:password@" at the start of a word that is no URL.
+const user = `(^|[\s"'])(?:[^\s"':]*|[^\s"':]+:(?:[^\s"'/][^\s"']*)?)[^\s"':}]@`
+
 var (
 	address = regexp.MustCompile(`[a-zA-Z][a-zA-Z0-9+.-]*://[^\s"<>]*`)
 	// userInfo is "user:password@" before a host with a path, without a scheme,
@@ -20,12 +23,12 @@ var (
 	// not the message in "${NAME:?text}".
 	parameters = regexp.MustCompile(`([^\s"?:])\?[\w.%\[\]-]+=[^\s"]*`)
 	// referenceUser is what stands before the host in an image or chart
-	// reference, where "@" before a "/" has no other meaning. It is not the end
-	// of an expression, "${USER}@".
-	referenceUser = regexp.MustCompile(`(^|[\s"'])[^\s"'@/]*[^\s"'@/}]@([\w.-]+(?::\d+)?/)`)
+	// reference, where "@" before a "/" has no other meaning. The host can be a
+	// variable. What ends an expression, "${USER}@", is no secret.
+	referenceUser = regexp.MustCompile(user + `((?:[\w.-]|\$|\$\{[^\s"'@}]*\}|\[[0-9a-fA-F:]+\])+(?::\d+)?/)`)
 	// referenceHost is the same when only a host follows. It must look like one,
 	// because "name@text" can be a wrong version.
-	referenceHost = regexp.MustCompile(`(^|[\s"'])(?:[^\s"'@/]*[^\s"'@/}]|[^\s"'@/:]+:[^\s"']*)@((?:[\w-]+\.)+[a-zA-Z][\w-]+(?::[\w.-]+)?(?:[\s"']|$))`)
+	referenceHost = regexp.MustCompile(user + `((?:[\w-]+\.)+[a-zA-Z][a-zA-Z-]+(?::[\w.-]+)?(?:[\s"']|$))`)
 	digest        = regexp.MustCompile(`@[a-z0-9]+:[0-9a-fA-F]+[^/@]*$`)
 	// port is what may follow the host: a number or a placeholder.
 	port = regexp.MustCompile(`:(?:\d*|[$%{\x{FFFD}].*)$`)
