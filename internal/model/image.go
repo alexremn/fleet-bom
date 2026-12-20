@@ -27,7 +27,7 @@ var (
 	// "24.1.0-${VARIANT}". After fewer numbers the variant could be more of them.
 	unresolvedVariant = regexp.MustCompile(`^(v?\d+\.\d+\.\d+)-` + Unknown)
 	// onlyHost is a host where a digest belongs: "token@ghcr.io" names no image.
-	onlyHost      = regexp.MustCompile(`^(?:[\w-]+\.)+[a-zA-Z][\w-]+(?::|$)`)
+	onlyHost      = regexp.MustCompile(`^(?:[\w-]+\.)+[a-zA-Z][a-zA-Z-]+(?::|$)`)
 	lambdaPattern = regexp.MustCompile(`^(nodejs|python|java|dotnetcore|dotnet|go|ruby)(\d+(?:\.\d+)*)(?:[.-].*)?$`)
 )
 
