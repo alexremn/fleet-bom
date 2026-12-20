@@ -118,6 +118,7 @@ func (f *file) container(n *yaml.Node, s scope) {
 }
 
 func (f *file) image(ref string, v literal) {
+	v.raw = model.ClipReference(v.raw)
 	c, ok := model.NewImage(ref)
 	if !ok {
 		f.note(v, "image name is not static: ")

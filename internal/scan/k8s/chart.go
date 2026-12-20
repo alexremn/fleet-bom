@@ -9,6 +9,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/alexremn/fleet-bom/internal/model"
+	"github.com/alexremn/fleet-bom/internal/redact"
 	"github.com/alexremn/fleet-bom/internal/version"
 )
 
@@ -173,7 +174,7 @@ func (d *document) chartComponent(name, ver *yaml.Node, repository string) {
 	}
 	if strings.Contains(base, model.Unknown) {
 		raw, _ := d.written(name)
-		d.note(d.offset(name), "chart name is not static: "+model.ClipRaw(raw))
+		d.note(d.offset(name), "chart name is not static: "+model.ClipReference(raw))
 		return
 	}
 	at, value := name, ""
@@ -191,9 +192,9 @@ func (d *document) chartComponent(name, ver *yaml.Node, repository string) {
 	c := model.New(model.KindChart, base, value, spec)
 	switch {
 	case repository != "":
-		c.Raw = model.ClipRaw(repository)
+		c.Raw = model.ClipRaw(redact.Repository(repository))
 	case ver != nil:
-		c.Raw = model.ClipRaw(raw)
+		c.Raw = model.ClipReference(raw)
 	}
 	d.report(c, at, templated)
 }

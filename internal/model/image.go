@@ -26,7 +26,9 @@ var (
 	// unresolvedVariant is a tag of which only the variant is not known:
 	// "24.1.0-${VARIANT}". After fewer numbers the variant could be more of them.
 	unresolvedVariant = regexp.MustCompile(`^(v?\d+\.\d+\.\d+)-` + Unknown)
-	lambdaPattern     = regexp.MustCompile(`^(nodejs|python|java|dotnetcore|dotnet|go|ruby)(\d+(?:\.\d+)*)(?:[.-].*)?$`)
+	// onlyHost is a host where a digest belongs: "token@ghcr.io" names no image.
+	onlyHost      = regexp.MustCompile(`^(?:[\w-]+\.)+[a-zA-Z][\w-]+(?::|$)`)
+	lambdaPattern = regexp.MustCompile(`^(nodejs|python|java|dotnetcore|dotnet|go|ruby)(\d+(?:\.\d+)*)(?:[.-].*)?$`)
 )
 
 // namesakes are images whose last segment is the name of a runtime they are not.
@@ -42,7 +44,7 @@ func NewImage(ref string) (c Component, ok bool) {
 	raw := strings.TrimSpace(ref)
 	named, digest, _ := strings.Cut(withoutUserInfo(strings.TrimPrefix(raw, "docker://")), "@")
 	repository, tag := cutTag(named)
-	if !repositoryPattern.MatchString(repository) {
+	if !repositoryPattern.MatchString(repository) || onlyHost.MatchString(digest) {
 		return Component{}, false
 	}
 	segments := strings.Split(strings.ToLower(repository), "/")
@@ -66,7 +68,7 @@ func NewImage(ref string) (c Component, ok bool) {
 		Name:      CanonicalName(last),
 		Qualified: qualified,
 		Partial:   strings.Contains(repository, Unknown),
-		Raw:       ClipRaw(raw),
+		Raw:       ClipReference(raw),
 	}
 	c.Version, c.Spec = imageVersion(tag, digest)
 	if namesake, found := namesakes[lastTwo(segments)]; found {

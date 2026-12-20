@@ -82,7 +82,7 @@ func (r *lineReader) readLine(i int, p place) {
 	if err != nil || root == nil {
 		if imageKey.MatchString(content) && !p.data {
 			offset := r.text.sourceOffset(r.text.yamlLines[i] + r.indent)
-			r.note(offset, "line cannot be read: "+model.ClipRaw(r.text.quote(offset, content)))
+			r.note(offset, "line cannot be read: "+model.ClipReference(r.text.quote(offset, content)))
 		}
 		r.endArguments()
 		return
