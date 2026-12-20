@@ -75,6 +75,11 @@ func cleaned(url string) string {
 	if at := digest.FindStringIndex(rest); at != nil && isImage {
 		rest, pin = rest[:at[0]], rest[at[0]:]
 	}
+	if isImage { // an "@" before a "/" has no other meaning, so a token can hold "/"
+		named, _, _ := strings.Cut(strings.ReplaceAll(rest, "#", "?"), "?")
+		path := strings.LastIndexByte(named, '/') + 1
+		rest = rest[strings.LastIndexByte(named[:path], '@')+1:]
+	}
 	host := rest
 	if end := strings.IndexAny(rest, "/?#"); end >= 0 {
 		host = rest[:end]

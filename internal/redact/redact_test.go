@@ -56,25 +56,30 @@ func TestTextWithoutCredentialsIsKept(t *testing.T) {
 
 func TestUserInfoOfAReferenceIsDroppedBeforeAnyHost(t *testing.T) {
 	for text, want := range map[string]string{
-		"token@registry/acme/node:26.1.0":          "registry/acme/node:26.1.0",
-		"token@registry/node:26@sha256:00ff":       "registry/node:26@sha256:00ff",
-		"dG9rZW4=@registry/node":                   "registry/node",
-		"docker://token@registry/node":             "docker://registry/node",
-		`"token@registry/node:${var.tag}"`:         `"registry/node:${var.tag}"`,
-		`var.x ? "token@registry/a" : "t@other/b"`: `var.x ? "registry/a" : "other/b"`,
-		"tok${X}en@registry/node":                  "registry/node",
-		"u:pass@registry/node":                     "registry/node",
-		"token@ghcr.io":                            "ghcr.io",
-		"u:pass@ghcr.io":                           "ghcr.io",
-		"token@ghcr.io:443":                        "ghcr.io:443",
-		"to/ken+x=@registry/node:26":               "registry/node:26",
-		"to/ken@ghcr.io":                           "ghcr.io",
-		"to@ken@registry/node":                     "registry/node",
-		"token@$HOST/node:1":                       "$HOST/node:1",
-		"token@${var.host}/node:1":                 "${var.host}/node:1",
-		"u:pass@${var.host}:5000/node:1":           "${var.host}:5000/node:1",
-		"token@[::1]:5000/node":                    "[::1]:5000/node",
-		"token@ghcr.io:26.1.0":                     "ghcr.io:26.1.0",
+		"token@registry/acme/node:26.1.0":           "registry/acme/node:26.1.0",
+		"token@registry/node:26@sha256:00ff":        "registry/node:26@sha256:00ff",
+		"dG9rZW4=@registry/node":                    "registry/node",
+		"docker://token@registry/node":              "docker://registry/node",
+		"docker://to/ken+x=@ghcr.io/node:26":        "docker://ghcr.io/node:26",
+		"docker://u:to/ken@registry/node@sha256:0f": "docker://registry/node@sha256:0f",
+		"oci://to/ken@registry/charts":              "oci://registry/charts",
+		"oci://registry/charts?t=a@b/secret":        "oci://registry/charts",
+		"oci://to/ken@registry/x?t=a@b/secret":      "oci://registry/x",
+		`"token@registry/node:${var.tag}"`:          `"registry/node:${var.tag}"`,
+		`var.x ? "token@registry/a" : "t@other/b"`:  `var.x ? "registry/a" : "other/b"`,
+		"tok${X}en@registry/node":                   "registry/node",
+		"u:pass@registry/node":                      "registry/node",
+		"token@ghcr.io":                             "ghcr.io",
+		"u:pass@ghcr.io":                            "ghcr.io",
+		"token@ghcr.io:443":                         "ghcr.io:443",
+		"to/ken+x=@registry/node:26":                "registry/node:26",
+		"to/ken@ghcr.io":                            "ghcr.io",
+		"to@ken@registry/node":                      "registry/node",
+		"token@$HOST/node:1":                        "$HOST/node:1",
+		"token@${var.host}/node:1":                  "${var.host}/node:1",
+		"u:pass@${var.host}:5000/node:1":            "${var.host}:5000/node:1",
+		"token@[::1]:5000/node":                     "[::1]:5000/node",
+		"token@ghcr.io:26.1.0":                      "ghcr.io:26.1.0",
 	} {
 		if got := redact.Reference(text); got != want {
 			t.Errorf("Reference(%q) = %q, want %q", text, got, want)
@@ -88,6 +93,7 @@ func TestReferenceWithoutCredentialsIsKept(t *testing.T) {
 		"node@26.1.0", "node@latest", "node@${DIGEST}", "node@{{ .Values.digest }}", "{{ .Values.user }}@registry/node",
 		"${USER}@registry/node", "@acme", "git@github.com:acme/web.git", "redis-17.0.0.tgz",
 		"node@1.0.rc1", "node@v1.2.x", "https://host/a@b/c", "acme/node:26@${DIGEST}", "${REGISTRY}/acme/node:26",
+		"docker://acme/node@sha256:00ff", "docker://acme/node@${DIGEST}", "oci://registry/charts/web",
 	} {
 		if got := redact.Reference(text); got != text {
 			t.Errorf("Reference(%q) = %q", text, got)

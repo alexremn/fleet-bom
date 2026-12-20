@@ -39,6 +39,7 @@ func TestCredentialsInAddressesReachNoOutput(t *testing.T) {
 		{"container with a token before a short host", ".github/workflows/a.yml", "jobs:\n  a:\n    container: hunter2@registry/node:26.1.0\n", "image,node,26.1.0,registry/node:26.1.0"},
 		{"container with a token and only a host", ".github/workflows/a.yml", "jobs:\n  a:\n    container: hunter2@ghcr.io\n", ""},
 		{"uses with a token before a short host", ".github/workflows/a.yml", "jobs:\n  a:\n    steps:\n    - uses: docker://hunter2@registry/node:26.1.0\n", "image,node,26.1.0,docker://registry/node:26.1.0"},
+		{"uses with a slash in the token", ".github/workflows/a.yml", "jobs:\n  a:\n    steps:\n    - uses: docker://hunter2/hunter2@registry/node:26.1.0\n", "image,node,26.1.0,docker://registry/node:26.1.0"},
 		{"pod image with a token before a short host", "p.yaml", "apiVersion: v1\nkind: Pod\nspec: {containers: [{image: 'hunter2@registry/node:26.1.0'}, {image: 'hunter2@registry/${X}'}, {image: hunter2@ghcr.io}]}\nx:\n  y: |\n    a: b\n    image: hunter2@registry/node:26\n", ""},
 		{"templated image with a token before a short host", "c/templates/a.yaml", "apiVersion: v1\nkind: Pod\nspec:\n  containers:\n  - image: hunter2@registry/node:{{ .Values.tag }}\n  - image: hunter2@registry/{{ .Values.name }}:1\n", ""},
 		{"values image with a token before a short host", "values.yaml", "image: {repository: hunter2@registry/node, tag: 26.1.0}\nb: {image: {repository: hunter2@ghcr.io, tag: 26.1.0}}\n", ""},
