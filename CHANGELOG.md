@@ -7,11 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-20
+
 ### Security
 
 - A token that stands as the user name of an image or chart reference is left out of all outputs also when the host is a
   short name (`FROM token@registry/node:26.1.0`) or when nothing follows the host (`repo: token@charts.example.com`).
   `FROM token@ghcr.io` was reported as an image with the token as its name; it names no image and is now a note.
+- The same for a token with a `/` in it, also in a workflow (`uses: docker://to/ken@ghcr.io/node:26.1.0`).
 
 ## [0.2.0] - 2026-12-19
 
@@ -69,6 +72,7 @@ First release.
 - `--org` and `--repos`: repositories read through the GitHub API, without cloning.
 - A GitHub Action in `action/`.
 
-[Unreleased]: https://github.com/alexremn/fleet-bom/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/alexremn/fleet-bom/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/alexremn/fleet-bom/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/alexremn/fleet-bom/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alexremn/fleet-bom/releases/tag/v0.1.0
