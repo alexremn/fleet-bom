@@ -1,6 +1,7 @@
 name: release-smoke
 # Uses the published Action as another repository does, at a release. Dependabot
-# moves the pin to each new release. Run it after a release.
+# moves the pin to each new release. Run it after a release. The binaries job
+# checks the latest release on Intel macOS and Windows.
 on:
   workflow_dispatch:
 
@@ -33,3 +34,80 @@ jobs:
         run: |
           test "$EXIT_CODE" = 2
           jq -e '.version == "2.1.0" and (.runs[0].results | length) > 0' "$SARIF_FILE"
+
+  # The released programs for the platforms that no other check runs: their
+  # reports must match the example reports of the same release.
+  binaries:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15-intel
+            platform: darwin_amd64.tar.gz
+          - os: windows-latest
+            platform: windows_amd64.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)" >> "$GITHUB_OUTPUT"
+      # The examples as committed, without the line endings Windows would give them.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+      - name: download and check the archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          archive="fleet-bom_${TAG#v}_$PLATFORM"
+          dir="$RUNNER_TEMP/fleet-bom"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$archive" -p checksums.txt -D "$dir"
+          cd "$dir"
+          if command -v sha256sum >/dev/null; then sum="sha256sum"; else sum="shasum -a 256"; fi
+          grep "  $archive\$" checksums.txt | $sum -c -
+          case "$archive" in
+            *.zip) 7z x -y "$archive" >/dev/null ;;
+            *) tar -xzf "$archive" ;;
+          esac
+          echo "$dir" >> "$GITHUB_PATH"
+      - name: compare the reports with the examples
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          fleet-bom version | tee /dev/stderr | grep -F "${TAG#v}"
+          out="$RUNNER_TEMP/out"
+          mkdir "$out"
+          run() { # name, then the arguments; a finding exits with 2
+            local name=$1 code=0
+            shift
+            fleet-bom "$@" examples/fleet/* > "$out/$name" 2>> "$out/stderr" || code=$?
+            test "$code" = 2 || { echo "::error::$name exited with $code"; cat "$out/stderr"; return 1; }
+          }
+          run scan.txt scan
+          run scan.json scan -o json
+          run scan.md scan -o markdown
+          run scan.csv scan -o csv
+          run scan.sarif scan -o sarif
+          run scan.github.txt scan -o github
+          run scan-custom-rule.txt scan --catalog examples/catalog --only ACME-K8S-REMOVED-APIS
+          run query-node-range.txt query "node@>=26.0.0 <26.3.1"
+          run query-node-images.txt query "image:node@26.*"
+          run query-feature-gate.txt query "k8s-feature-gate:DisableCloudProviders"
+          run query-advisory.txt query K8S-1.38-REMOVED-GATES
+          run query-unknown-versions.txt query "node@>=30"
+          # The examples were made by a build without a version.
+          sed -i.bak "s/\"version\": \"${TAG#v}\"/\"version\": \"dev\"/" "$out/scan.json" "$out/scan.sarif"
+          failed=0
+          for name in scan.txt scan.json scan.md scan.csv scan.sarif scan.github.txt scan-custom-rule.txt \
+            query-node-range.txt query-node-images.txt query-feature-gate.txt query-advisory.txt query-unknown-versions.txt; do
+            diff -u "examples/expected/$name" "$out/$name" || failed=1
+          done
+          exit "$failed"
