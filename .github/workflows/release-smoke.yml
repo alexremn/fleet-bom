@@ -82,7 +82,9 @@ jobs:
         env:
           TAG: ${{ steps.release.outputs.tag }}
         run: |
-          fleet-bom version | tee /dev/stderr | grep -F "${TAG#v}"
+          version=$(fleet-bom version)
+          echo "$version"
+          grep -F "${TAG#v}" <<< "$version"
           out="$RUNNER_TEMP/out"
           mkdir "$out"
           run() { # name, then the arguments; a finding exits with 2
