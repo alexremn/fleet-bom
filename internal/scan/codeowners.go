@@ -30,7 +30,7 @@ type ownerLine struct {
 func Owners(codeowners []byte) func(path string) []string {
 	var lines []ownerLine
 	if len(codeowners) < maxCodeowners {
-		for text := range strings.Lines(string(codeowners)) {
+		for text := range strings.Lines(strings.TrimPrefix(string(codeowners), "\uFEFF")) {
 			if line, ok := parseOwnerLine(text); ok {
 				lines = append(lines, line)
 			}
