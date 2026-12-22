@@ -42,6 +42,8 @@ var (
 
 	knownEngine = regexp.MustCompile(`^(?:aurora(?:-mysql|-postgresql)?|postgres|postgresql|mysql|mariadb|docdb|neptune|db2-(?:ae|se)|` +
 		`(?:custom-)?oracle-(?:ee|se|se1|se2)(?:-cdb)?|(?:custom-)?sqlserver-(?:ee|se|ex|web|dev))$`)
+	// rdsEngine is an engine that says by itself that a module is an RDS database.
+	rdsEngine = regexp.MustCompile(`^(?:postgres|mysql|mariadb|aurora(?:-mysql|-postgresql)?|(?:oracle|sqlserver|custom|db2)-[a-z0-9-]+)$`)
 	// engineName is the form of a name that is hidden, not left out.
 	engineName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9-]{0,62}$`)
 	// knownImage are names that say nothing when they are in a variable file.

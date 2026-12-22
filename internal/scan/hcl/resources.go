@@ -26,10 +26,16 @@ type extraction struct {
 	written    map[hclsyntax.Expression]bool // images reported at the place they are written
 	anywhere   [2]*imageWalk                 // see imagesOf
 	modules    *imageWalk                    // the same for the inputs of modules
-	providers  map[string]string             // see providerName
+	providers  map[string]address            // see providerName
+	visited    map[nestedVisit]bool          // see nestedVersions
+	versions   []clusterValue                // see clusterVersions
+	nested     []func()                      // see afterwards
 	components []model.Component
 	warnings   []model.Warning
 	isUserData bool // the block being read holds boot scripts
+
+	isGenerated bool                             // the files are written by Terragrunt
+	readAsCode  map[*hclsyntax.TemplateExpr]bool // the texts that they are written from
 }
 
 // componentKey is what makes two components the same one.
@@ -37,6 +43,10 @@ type componentKey struct {
 	kind                                         model.Kind
 	file, name, qualified, hidden, version, text string
 	line                                         int
+}
+
+func keyOf(c model.Component) componentKey {
+	return componentKey{c.Kind, c.File, c.Name, c.Qualified, c.Hidden, c.Version, c.Raw, c.Line}
 }
 
 // add records a component; via says how its value was derived.
@@ -49,7 +59,7 @@ func (x *extraction) add(c model.Component, file string, line int, via string) {
 			return
 		}
 	}
-	key := componentKey{c.Kind, c.File, c.Name, c.Qualified, c.Hidden, c.Version, c.Raw, c.Line}
+	key := keyOf(c)
 	if x.seen[key] {
 		return
 	}
@@ -132,6 +142,9 @@ func settingsOf(body *hclsyntax.Body) settings {
 func (x *extraction) all() {
 	for _, f := range x.files {
 		x.source = sourceOf(f)
+		if isStandalone(f) {
+			x.generated(f)
+		}
 		for _, attr := range attributesOf(f.body) {
 			if attr.Name == "inputs" && isStandalone(f) {
 				x.moduleInputs(f, attr.Expr)
@@ -142,6 +155,7 @@ func (x *extraction) all() {
 			x.block(block)
 		}
 	}
+	x.clusterVersions()
 }
 
 // affected reads the blocks that the variable set can change.
@@ -150,6 +164,7 @@ func (x *extraction) affected(d *dependencies) {
 		x.source = sourceOf(d.blocks[i].file)
 		x.block(d.blocks[i].block)
 	}
+	x.clusterVersions()
 }
 
 func (x *extraction) block(block *hclsyntax.Block) {
@@ -162,18 +177,20 @@ func (x *extraction) block(block *hclsyntax.Block) {
 		x.requiredProviders(block.Body)
 	case block.Type == "provider" && len(block.Labels) == 1:
 		if v, ok := settingsOf(block.Body)["version"]; ok {
-			x.provider(x.providerName(block.Labels[0]), v)
+			x.provider(x.providerName(block.Labels[0], block.LabelRanges[0]), v)
 		}
 	case block.Type == "resource" && len(block.Labels) > 0:
 		x.resource(block)
 	case block.Type == "module":
 		s := settingsOf(block.Body)
-		x.module(s, place{source: x.sourceOf(s), name: strings.Join(block.Labels, " "), dir: dirOf(block)})
+		p := place{source: x.sourceOf(s), name: clipName(strings.Join(block.Labels, " ")), dir: dirOf(block)}
+		x.afterwards(func() { x.nestedInArguments(s, p) })
+		x.module(s, p)
 	case (block.Type == "unit" || block.Type == "stack") && x.source == model.SourceTerragrunt:
 		s := settingsOf(block.Body)
 		if values, ok := s["values"]; ok {
-			name := strings.Join(block.Labels, " ")
-			x.inputs(values.expr, "values", place{x.sourceOf(s), name, dirOf(block), true})
+			name := clipName(strings.Join(block.Labels, " "))
+			x.inputs(values.expr, "values", place{source: x.sourceOf(s), name: name, dir: dirOf(block), isNamedByDir: true})
 		}
 	}
 	x.isUserData = block.Type == "data" && len(block.Labels) > 0 && strings.HasSuffix(block.Labels[0], "cloudinit_config")
@@ -194,7 +211,7 @@ func (x *extraction) resource(block *hclsyntax.Block) {
 		}
 	case "aws_db_instance", "aws_rds_cluster", "aws_rds_global_cluster":
 		if _, ok := s["engine"]; ok {
-			x.database(s)
+			x.database(s, false)
 		} else {
 			x.note(block.DefRange(), "database engine is not set in this block")
 		}
@@ -215,9 +232,10 @@ func (x *extraction) resource(block *hclsyntax.Block) {
 // module applies the rules for module calls and Terragrunt inputs.
 func (x *extraction) module(s settings, p place) {
 	x.clusterVersion(s, p)
-	_, hasEngine := s["engine"]
-	if _, hasVersion := s["engine_version"]; hasEngine && hasVersion {
-		x.database(s)
+	if _, ok := s["engine"]; ok {
+		x.database(s, true)
+	} else if v, ok := s["engine_version"]; ok {
+		x.note(v.expr.Range(), "engine_version is set without an engine: what it is the version of is not known")
 	}
 	x.lambda(s)
 	if v, ok := s[definitionsKey]; ok {
@@ -233,6 +251,7 @@ func (x *extraction) module(s settings, p place) {
 
 // inputs reads the values Terragrunt passes to a module or unit.
 func (x *extraction) inputs(values hclsyntax.Expression, what string, p place) {
+	x.afterwards(func() { x.nestedVersions(values, p, "") })
 	o, why := x.object(values)
 	if o != nil {
 		why = o.open
@@ -243,13 +262,7 @@ func (x *extraction) inputs(values hclsyntax.Expression, what string, p place) {
 	if o == nil {
 		return
 	}
-	s := settings{}
-	for _, name := range o.names {
-		if e := o.entries[name]; !isNull(e.expr) {
-			s[name] = e
-		}
-	}
-	x.module(s, p)
+	x.module(o.settings(""), p)
 }
 
 // moduleInputs reads the top-level inputs of a Terragrunt file. Its module is
@@ -268,7 +281,7 @@ func (x *extraction) moduleInputs(f file, values hclsyntax.Expression) {
 // sourceOf returns the module source as far as it is known.
 func (x *extraction) sourceOf(s settings) string {
 	if source, ok := s["source"]; ok {
-		return x.text(source.expr).value
+		return clipName(x.text(source.expr).value)
 	}
 	return ""
 }
@@ -291,9 +304,19 @@ func (x *extraction) addVersion(c model.Component, v entry, why string) {
 }
 
 // database reports every engine the block can have with the block's version.
-func (x *extraction) database(s settings) {
+// The version of a module can be set in another file. Without one only an
+// engine of RDS counts, because a cache or a search module has an engine too.
+func (x *extraction) database(s settings, isModule bool) {
 	engine := s["engine"]
+	v, hasVersion := s["engine_version"]
+	reason := "no engine version set (AWS picks the default)"
+	if isModule {
+		reason = "engine_version is not set next to the engine; another file or a default can set it"
+	}
 	for _, name := range x.choices(engine) {
+		if isModule && !hasVersion && name.why == "" && !rdsEngine.MatchString(name.value) {
+			continue
+		}
 		if name.why != "" || strings.TrimSpace(name.value) == "" {
 			x.note(engine.expr.Range(), "database engine not resolved statically: "+x.raw(engine.expr)+": "+name.why)
 			continue
@@ -310,9 +333,8 @@ func (x *extraction) database(s settings) {
 			}
 			return c
 		}
-		v, ok := s["engine_version"]
-		if !ok {
-			c := platform("", version.Unknown("no engine version set (AWS picks the default)"))
+		if !hasVersion {
+			c := platform("", version.Unknown(reason))
 			x.addVersion(c, engine, "")
 			continue
 		}

@@ -94,7 +94,11 @@ var places = []string{
   chart   = "redis"
   version = %s
 }`,
+	`module "c" { engine = %s }`,
+	`module "c" { eks = { cluster_version = %s } }`,
+	`module "c" { x = [{ (%s) = { cluster_version = "1.28" } }] }`,
 	`inputs = { cluster_version = %s }`,
+	`inputs = { clusters = { a = { kubernetes_version = %s } } }`,
 }
 
 // carriers pass the content of a file on.

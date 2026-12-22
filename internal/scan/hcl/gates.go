@@ -131,6 +131,9 @@ func (x *extraction) addGate(g gates.Gate, isShown bool, refs, file string, line
 // gatesInText reads a string or heredoc as a whole: a flag can continue after
 // an interpolation.
 func (x *extraction) gatesInText(e *hclsyntax.TemplateExpr) {
+	if x.readAsCode[e] {
+		return // the code in it is read by itself
+	}
 	t, lines := x.template(e)
 	if !mentionsGates(t.value) {
 		return

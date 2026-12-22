@@ -61,6 +61,8 @@ type outside struct {
 	parsed map[template]hclsyntax.Expression
 	left   int  // bytes of templates that can still be parsed
 	full   bool // a template was read as plain text
+
+	nestedWork int // what is left to spend on nested versions, see maxWork
 }
 
 // template is one use of a file: every call has its own variables.
@@ -70,7 +72,7 @@ type template struct {
 }
 
 func newOutside(s *shared, left int) *outside {
-	return &outside{shared: s, names: map[string]bool{}, parsed: map[template]hclsyntax.Expression{}, left: left}
+	return &outside{shared: s, names: map[string]bool{}, parsed: map[template]hclsyntax.Expression{}, left: left, nestedWork: maxWork}
 }
 
 func readsFile(e *hclsyntax.FunctionCallExpr) bool {

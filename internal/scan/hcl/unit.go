@@ -41,6 +41,7 @@ func (u *unit) extraction(set variableSet) *extraction {
 	x := &extraction{
 		resolver: newResolver(u.defs, set.overrides, u.src, u.outside, u.budget),
 		files:    u.files, varFile: set.name, seen: u.seen, written: map[hclsyntax.Expression]bool{},
+		visited: map[nestedVisit]bool{}, readAsCode: map[*hclsyntax.TemplateExpr]bool{},
 	}
 	x.variableFiles = u.variableFiles
 	x.modules = &imageWalk{x: x, seen: map[hclsyntax.Expression]bool{}, inputs: true}

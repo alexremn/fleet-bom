@@ -328,11 +328,18 @@ locals {
 		`module "a" { image = local.apps[var.k].image }`,
 		`module "a" { inputs = { hunter2_image_name = "node", ("${var.k}_image_tag") = "26.1.0" } }`,
 		"module \"a\" {\n  for_each = toset([var.k])\n  image = local.images[each.key]\n}",
+		`module "a" { x = { cluster_version = local.versions[var.k] } }`,
+		`module "a" { x = { (var.k) = { cluster_version = "1.31" }, hunter2 = { k8s_version = "1.32" } } }`,
+		`module "a" { x = lookup({ (var.k) = { cluster_version = "1.31" } }, "hunter2", {}) }`,
+		`resource "aws_lambda_function" "a" { image_uri = lookup({ (var.k) = "node:26.1.0" }, "hunter2", "php:8.2") }`,
 		`locals { x = { featureGates = { "A1a" = local.versions[var.k] == "1.31" } } }`,
 	}
 	for _, place := range places {
 		scan := func(key string) string {
 			comps, warnings := hcl.Extract(files{"main.tf": place + tables + "locals { k = var.k }\n", "terraform.tfvars": `k = "` + key + `"`}.repo())
+			for i := range comps { // Raw says the same, without the addresses of pointers
+				comps[i].Spec = version.Unknown(comps[i].Spec.Reason())
+			}
 			return strings.Join(append(lines(comps), lines(warnings)...), "\n")
 		}
 		hit, miss := scan("hunter2"), scan("hunter3")
