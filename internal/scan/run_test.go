@@ -78,6 +78,10 @@ func TestOwnerlessLineMayCarryAComment(t *testing.T) {
 	wantOwners(t, "* @base\n/free/\t# anyone\n", map[string]string{"free/x": "", "x": "@base"})
 }
 
+func TestAByteOrderMarkIsNotPartOfTheFirstOwnerPattern(t *testing.T) {
+	wantOwners(t, "\uFEFF* @base\r\n/infra/ @infra\r\n", map[string]string{"x": "@base", "infra/x": "@infra"})
+}
+
 func TestSpacesAndCaseInOwnerPatterns(t *testing.T) {
 	wantOwners(t, "/my\\ dir/ @space\n/Docs/ @upper\n/a#b @hash\n", map[string]string{
 		"my dir/x": "@space", "docs/x": "", "Docs/x": "@upper", "a#b": "@hash",
