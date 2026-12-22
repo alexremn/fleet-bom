@@ -205,7 +205,7 @@ func (r *run) install(word shellwords.Word, via string) {
 		written = strings.TrimRight(written, ")`")
 	}
 	for _, text := range strings.Fields(r.expandWord(written)) {
-		if strings.HasPrefix(text, model.Unknown) {
+		if strings.HasPrefix(text, model.Unknown) || openName.MatchString(text) {
 			r.unresolved(written, via, word.Line)
 			continue
 		}

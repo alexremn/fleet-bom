@@ -4,6 +4,10 @@ package dockerfile_test
 
 import (
 	"testing"
+
+	"github.com/alexremn/fleet-bom/internal/model"
+	"github.com/alexremn/fleet-bom/internal/scan/dockerfile"
+	"github.com/alexremn/fleet-bom/internal/version"
 )
 
 func TestPackageNameAndPinGiveTheVersion(t *testing.T) {
@@ -46,6 +50,18 @@ func TestPackageNameAndPinGiveTheVersion(t *testing.T) {
 		"nodejs-doc":               "",
 		"python3-pip":              "",
 		"php-mysql":                "",
+		"nodejs-26":                "node 26 | range",
+		"nodejs-26=26.3.0-r0":      "node 26.3.0-r0 | exact",
+		"nodejs-26-minimal":        "node 26 | range",
+		"nodejs-26-minimal-compat": "node 26 | range",
+		"nodejs-26-doc":            "",
+		"php-8.$UNSET":             "php  | not resolved statically",
+		"php-8.2":                  "php 8.2 | range",
+		"php-8.2-fpm":              "php 8.2 | range",
+		"php-8.2-redis=6.0.2-r0":   "php 8.2 | range",
+		"python-3.12":              "python 3.12 | range",
+		"python-3.12-dev~3.12.4":   "python 3.12.4 | exact",
+		"nodejs=26.1*":             "node 26.1* | range",
 		"libphp$UNSET":             "",
 		"!nodejs":                  "",
 	} {
@@ -64,6 +80,38 @@ func TestPackageNameAndPinGiveTheVersion(t *testing.T) {
 				assertLines(t, "components", components, []string{"1 runtime " + want + " | " + raw + " | apk add"})
 			}
 			assertLines(t, "warnings", warnings, nil)
+		})
+	}
+}
+
+// The "*" of apt stands for any text, so "26.1*" is 26.10 as well.
+func TestWildcardPinCanGoOnWithAnotherDigit(t *testing.T) {
+	for _, tc := range []struct {
+		pin, constraint string
+		want            version.Outcome
+	}{
+		{"26.1*", "26.1", version.Possible},
+		{"26.1*", ">=26.15.1", version.Possible},
+		{"26.1*", "<26.20", version.Confirmed},
+		{"26.1*", "26.2", version.NoMatch},
+		{"26.1.*", "26.1", version.Confirmed},
+		{"26.3.0*", "26.3.0", version.Confirmed},
+		{"26.3.1*", "26.3.12", version.Possible},
+		{"26.3.1-1*", "26.3.1", version.Confirmed},
+		{"26*", "26", version.Confirmed},
+	} {
+		t.Run(tc.pin+" "+tc.constraint, func(t *testing.T) {
+			components, _ := dockerfile.Extract(&model.Repo{
+				Files: []string{"Dockerfile"},
+				Read:  func(string) ([]byte, error) { return []byte("RUN apt-get install nodejs=" + tc.pin), nil },
+			})
+			constraint, err := version.ParseConstraint(tc.constraint)
+			if err != nil || len(components) != 1 {
+				t.Fatal(err, components)
+			}
+			if got := version.Match(components[0].Spec, constraint).Outcome; got != tc.want {
+				t.Errorf("got %v, want %v", got, tc.want)
+			}
 		})
 	}
 }
@@ -145,6 +193,10 @@ func TestRunReportsTheLineOfThePackage(t *testing.T) {
 		{"exec form", "RUN [\"apk\", \\\n  \"add\", \\\n  \"php82\"]", []string{"3 runtime php 8.2 | range | php82 | apk add"}, nil},
 		{"one component per version", "RUN apk add php82 \\\n php82-fpm php83 \\\n && apk add php82-curl",
 			[]string{"1 runtime php 8.2 | range | php82 | apk add", "2 runtime php 8.3 | range | php83 | apk add"}, nil},
+		{"quote in a file that a script writes", "RUN <<EOF\ncat > /etc/motd <<MOTD\nDon't edit\nMOTD\napk add php82\nEOF\nRUN apk add php83",
+			[]string{"5 runtime php 8.2 | range | php82 | apk add", "7 runtime php 8.3 | range | php83 | apk add"}, nil},
+		{"script that a script writes", "RUN cat > /x.sh <<EOF && sh /x.sh\napk add php82\nEOF",
+			[]string{"2 runtime php 8.2 | range | php82 | apk add"}, nil},
 		{"heredoc of COPY is a file", "COPY <<EOF /x\napk add php82\nEOF", nil, nil},
 	})
 }
@@ -172,6 +224,8 @@ func TestVariablesInPackagesAreResolved(t *testing.T) {
 		{"unknown list", "FROM scratch\nRUN apk add $DEPS nodejs",
 			[]string{"2 runtime node  | " + notPinned + " | nodejs | apk add"},
 			[]string{`2 unresolved packages "$DEPS" of apk add are not resolved`}},
+		{"runtime or extension", "RUN apk add php-$V php-$V-fpm", nil,
+			[]string{`1 unresolved packages "php-$V" of apk add are not resolved`, `1 unresolved packages "php-$V-fpm" of apk add are not resolved`}},
 		{"list from a file", "RUN cat list | xargs apt-get install -y", nil,
 			[]string{`1 unresolved packages "xargs" of apt-get install are not resolved`}},
 	})
