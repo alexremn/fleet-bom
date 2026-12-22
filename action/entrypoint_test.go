@@ -98,6 +98,28 @@ func TestSummaryCanBeSwitchedOff(t *testing.T) {
 	}
 }
 
+// GitHub drops a summary of more than 1 MiB as a whole.
+func TestLongSummaryIsCutAtALineAndSaysSo(t *testing.T) {
+	f := newFixture(t)
+	f.env["STUB_MARKDOWN_ROWS"] = "30000"
+
+	got := f.run(t, nil)
+
+	body, notice, found := strings.Cut(got.summary, "\n\n")
+	if !found || !strings.Contains(notice, "cut") || !strings.Contains(notice, "SARIF") {
+		t.Fatalf("no notice at the end of the summary: %q", got.summary[max(0, len(got.summary)-200):])
+	}
+	if size := len(got.summary); size < 900_000 || size > 1<<20 {
+		t.Errorf("the summary has %d bytes", size)
+	}
+	if last := body[strings.LastIndex(body, "\n")+1:]; last != "| a row of the report with a fixed length |" {
+		t.Errorf("the last row is not whole: %q", last)
+	}
+	if got.code != 0 {
+		t.Errorf("exit code = %d\n%s", got.code, got.log)
+	}
+}
+
 func TestAnnotationsCanBeSwitchedOff(t *testing.T) {
 	f := newFixture(t)
 
@@ -130,6 +152,17 @@ func TestSarifFileThatCannotBeWrittenIsAnError(t *testing.T) {
 	got := f.run(t, map[string]string{"sarif-file": f.workspace})
 
 	if got.code != 1 || !strings.Contains(got.outputs, "exit-code=1\n") {
+		t.Errorf("exit code = %d, outputs = %q", got.code, got.outputs)
+	}
+}
+
+func TestSarifFileOfAFailedScanIsNotExported(t *testing.T) {
+	f := newFixture(t)
+	f.env["STUB_EXIT"], f.env["STUB_NO_REPORT"] = "1", "1"
+
+	got := f.run(t, nil)
+
+	if got.code != 1 || got.outputs != "exit-code=1\n" {
 		t.Errorf("exit code = %d, outputs = %q", got.code, got.outputs)
 	}
 }

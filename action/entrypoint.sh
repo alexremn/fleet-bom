@@ -92,13 +92,23 @@ echo "::$resume_token::"
 
 {
   echo "exit-code=$exit_code"
-  echo "sarif-file=$sarif_file"
+  # Empty when the scan could not start, for example because of a broken rule.
+  if [ -s "$sarif_file" ]; then echo "sarif-file=$sarif_file"; fi
 } >>"$GITHUB_OUTPUT"
 
 # The same scan in other formats. The first run already printed the warnings
 # and decided the exit code.
 if [ "$FLEET_BOM_SUMMARY" != false ]; then
-  scan markdown 2>/dev/null >>"$GITHUB_STEP_SUMMARY" || true
+  summary=$work_dir/summary.md
+  scan markdown 2>/dev/null >"$summary" || true
+  # GitHub drops a summary of more than 1 MiB as a whole. sed removes the line
+  # that the cut leaves half.
+  if [ "$(wc -c <"$summary")" -gt 1000000 ]; then
+    head -c 1000000 "$summary" | sed '$d'
+    printf '\nThe report is cut here: it is too long for a job summary. The SARIF report has all findings.\n'
+  else
+    cat "$summary"
+  fi >>"$GITHUB_STEP_SUMMARY"
 fi
 if [ "$FLEET_BOM_ANNOTATIONS" != false ]; then
   scan github 2>/dev/null || true
