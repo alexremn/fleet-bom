@@ -45,6 +45,14 @@ func TestHostileFilesAreReadInReasonableTime(t *testing.T) {
 		"gates behind a long indentation": {"a.yaml": "a: |\n" + strings.Repeat(" ", mb) + "--feature-gates=" + manyGates() + "\n"},
 		"gates on one broken line":        {"a.yaml": "x: [\nfeatureGates: {" + strings.ReplaceAll(manyGates(), "=true", ": true") + "}\n"},
 		"short broken lines":              {"a.yaml": "image: }\n" + repeat("a\n", 4*mb)},
+		"many patches":                    {"a.yaml": "patches:\n" + repeat("- patch: '[{op: add, path: /image, value: a}]'\n", mb)},
+		"many operations":                 {"a.yaml": repeat("- {op: add, path: /a/image, value: a}\n", mb)},
+		"operations with a long path":     {"a.yaml": "- {op: add, path: &a " + repeat("/a", mb) + ", value: &b [" + repeat("a,", mb) + "]}\n" + strings.Repeat("- {op: add, path: *a, value: *b}\n", 4000)},
+		"many paths and values":           {"a.yaml": "- op: add\n" + repeat("  path: /image\n", mb) + repeat("  value: a\n", mb)},
+		"aliases of a large patch":        {"a.yaml": "a: &a |\n" + repeat("  image: a:1\n", mb) + "patches:\n" + strings.Repeat("- *a\n- patch: *a\n", 40_000)},
+		"many alias bombs in patches":     {"a.yaml": repeat("- patch: |\n    "+strings.ReplaceAll(aliasBomb(""), "\n", "\n    ")+"image: a\n", mb)},
+		"patches in patches":              {"a.yaml": nestedPatches(800)},
+		"patch full of escapes":           {"a.yaml": `patch: "[` + repeat(`\"\x61\n\", `, mb) + `{\"image\": \"a\"}]"` + "\n"},
 		"actions after a long key":        chartWith("", strings.Repeat("a", 4000)+": "+strings.Repeat("{{- toYaml .x }}", 45_000)),
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -57,6 +65,15 @@ func TestHostileFilesAreReadInReasonableTime(t *testing.T) {
 			}
 		})
 	}
+}
+
+// nestedPatches is a patch in a patch, and so on, each on a line of its own.
+func nestedPatches(depth int) string {
+	var all strings.Builder
+	for i := range depth {
+		all.WriteString(strings.Repeat(" ", i) + "patch: |\n")
+	}
+	return all.String() + strings.Repeat(" ", depth) + "image: a:1\n"
 }
 
 // aliasBomb is a small document that stands for a million nodes.

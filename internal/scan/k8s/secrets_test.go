@@ -24,6 +24,9 @@ func TestSecretOfAValuesFileIsNeverShown(t *testing.T) {
 		"args: [--feature-gates=%s]", "args: [--feature-gates=%s=true]", "args: [--feature-gates, %s]", "featureGates: {%s: true}",
 		"featureGates: {A: %s}", "featureGates: %s", "image: \"%s", "a: |\n  image: %s\n  repository: x-%[1]s", "a: >\n  image: %s\n\n  image: b", "x: }\n  image: \"%s\n- image: {a: %[1]s", "a: |\n  --feature-gates=%s=true\n  image: node:%[1]s\n  image: %[1]s",
 		"images:\n  - {name: %s, newTag: %[1]s}", "image: node:{{ .Values.none | default %[2]s }}", "x: [\nimage: node:%s\n image: %[1]s: b: c\nkind: %[1]s",
+		"- {op: add, path: /a/image, value: \"node:%s\"}", "- {op: add, path: /a/image, value: \"%s\"}", "- {op: add, path: /%s/image, value: \"%[1]s:1\"}",
+		"patch: |\n  - op: replace\n    path: /a/image\n    value: %s", "patch: |\n  image: node:%s\n  a: %[1]s", "patch: |\n  image: %s\n   a: *%[1]s", "patch: \"image: %s/node:%[1]s\\na: %[1]s\"",
+		"patch: |\n  apiVersion: %s\n  kind: %[1]s\n  featureGates: {%[1]s: true}", "patches:\n  - '[{\"op\": \"add\", \"path\": \"/a/%s\", \"value\": {\"image\": \"%[1]s\"}}]'",
 		"{{ if 1 }}\nimage: node:%s\n{{ end }}", "image: {{ if 1 }}node:%s{{ else }}%[1]s{{ end }}",
 	} {
 		for _, key := range []string{
@@ -184,5 +187,16 @@ func TestHiddenNameThatRepeatsTheValuesFileIsReportedOnce(t *testing.T) {
 	got := extract(t, chartWith("image: {name: acme/app, tag: 1.4.0}\n", "image: {{ .Values.image.name }}:{{ .Values.image.tag }}\n"))
 	if c := got.only(t, model.KindImage); c.File != "c/values.yaml" {
 		t.Errorf("got %+v", c)
+	}
+}
+
+func TestAliasNameOfABrokenFileIsNotShown(t *testing.T) {
+	const values = "image: {repository: node, tag: 26.1.0}\ndb:\n  password: *S3cretAliasValue\n"
+	for _, file := range []string{"values.yaml", "a.yaml", "c/Chart.yaml", "c/templates/a.yaml"} {
+		got := extract(t, files{file: values})
+		if len(got.warnings) != 1 || got.warnings[0].Code != model.WarnParse || got.warnings[0].Line != 1 ||
+			!strings.HasSuffix(got.warnings[0].Message, "unknown anchor referenced") {
+			t.Errorf("%s: got %+v", file, got.warnings)
+		}
 	}
 }

@@ -80,10 +80,13 @@ func (r *lineReader) readLine(i int, p place) {
 	r.first, r.indent = i, len(line)-len(content)
 	root, err := parseYAML(content)
 	if err != nil || root == nil {
+		// With a root, only what follows it is not read.
 		if imageKey.MatchString(content) && !p.data {
 			offset := r.text.sourceOffset(r.text.yamlLines[i] + r.indent)
 			r.note(offset, "line cannot be read: "+model.ClipReference(r.text.quote(offset, content)))
 		}
+	}
+	if root == nil {
 		r.endArguments()
 		return
 	}

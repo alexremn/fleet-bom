@@ -41,6 +41,9 @@ func (d *document) visit(n *yaml.Node, p place) {
 	case yaml.MappingNode:
 		d.visitMapping(n, p)
 	case yaml.SequenceNode:
+		if isPatchKey(p.key()) {
+			n = d.withoutPatches(n, p)
+		}
 		for _, item := range n.Content {
 			d.budget.text(follow(item))
 		}
@@ -60,6 +63,9 @@ func (d *document) visit(n *yaml.Node, p place) {
 			}
 		}
 	case yaml.ScalarNode:
+		if d.patch(n, p) {
+			return
+		}
 		if d.gates {
 			d.gateText(n)
 		}
@@ -83,11 +89,14 @@ func (d *document) visitMapping(n *yaml.Node, p place) {
 	if d.gates {
 		d.gateArgumentPair(f)
 	}
-	isConfig := isConfigKind(f.text("kind"))
+	isConfig, isOperation := isConfigKind(f.text("kind")), d.operation(f, p)
 	for key, value := range pairs(n) {
 		below := p.below(key.Value)
-		if isConfig && (key.Value == "data" || key.Value == "stringData" || key.Value == "binaryData") {
+		if isConfig && isDataKey(key.Value) {
 			below.data = true
+		}
+		if isOperation && (key.Value == "value" || key.Value == "<<") {
+			continue
 		}
 		if d.gates && isGateKey(key.Value) {
 			d.gateValue(value, below)
@@ -98,6 +107,10 @@ func (d *document) visitMapping(n *yaml.Node, p place) {
 }
 
 func isConfigKind(kind string) bool { return kind == "ConfigMap" || kind == "Secret" }
+
+func isDataKey(key string) bool {
+	return key == "data" || key == "stringData" || key == "binaryData"
+}
 
 // apis reports apiVersion and kind of a document, and of the items of a List.
 func (d *document) apis(n *yaml.Node, depth int) {

@@ -3,6 +3,9 @@
 package k8s
 
 import (
+	"errors"
+	"fmt"
+	"io"
 	"regexp"
 	"strconv"
 	"strings"
@@ -25,13 +28,14 @@ type document struct {
 	loose    bool // the document is read line by line: there is no structure
 	searched map[*yaml.Node]bool
 	scripts  map[*yaml.Node][]gates.Gate
+	patches  map[*yaml.Node]bool // whether the scalar was read as a patch
 }
 
 func (e *extractor) document(in *input, t *text, c chunk) *document {
 	in.budget.exceeded = false
 	return &document{
 		extractor: e, budget: in.budget, in: in, text: t, first: c.first,
-		searched: map[*yaml.Node]bool{}, scripts: map[*yaml.Node][]gates.Gate{},
+		searched: map[*yaml.Node]bool{}, scripts: map[*yaml.Node][]gates.Gate{}, patches: map[*yaml.Node]bool{},
 	}
 }
 
@@ -68,21 +72,34 @@ func (e *extractor) scan(in *input, t *text) {
 	}
 }
 
-// parseYAML returns the root node of a document, nil when it is empty.
+// parseYAML returns the root node of a document, nil when it is empty. Text can
+// follow that is not part of it, as in "{a: 1} b". The parser ignores that; here
+// it is an error, with the node before it.
 func parseYAML(content string) (*yaml.Node, error) {
-	var n yaml.Node
-	if err := yaml.Unmarshal([]byte(content), &n); err != nil {
+	var n, rest yaml.Node
+	decoder := yaml.NewDecoder(strings.NewReader(content))
+	if err := decoder.Decode(&n); errors.Is(err, io.EOF) {
+		return nil, nil
+	} else if err != nil {
 		return nil, err
 	}
-	if len(n.Content) == 0 {
-		return nil, nil
+	var root *yaml.Node
+	if len(n.Content) > 0 {
+		root = n.Content[0]
 	}
-	return n.Content[0], nil
+	switch err := decoder.Decode(&rest); {
+	case errors.Is(err, io.EOF):
+		return root, nil
+	case err != nil:
+		return root, err
+	}
+	return root, fmt.Errorf("yaml: line %d: text after the end of the document", rest.Line)
 }
 
 var yamlErrorLine = regexp.MustCompile(`^yaml: (?:line (\d+): )?`)
 
-// anchorName is the only text of the document that the parser quotes.
+// anchorName is the only text of the document that the parser quotes. It can be
+// a secret of a values file: "password: *hunter2".
 var anchorName = regexp.MustCompile(`anchor '[^']*'`)
 
 // warnParse reports a document that is not valid YAML, at the line the parser
@@ -95,9 +112,7 @@ func (d *document) warnParse(code string, c chunk, err error, prefix string) {
 			line = min(max(n, 1), c.end-c.first)
 		}
 	}
-	if d.text.segments != nil {
-		message = anchorName.ReplaceAllString(message, "anchor") // it can come from a values file
-	}
+	message = anchorName.ReplaceAllString(message, "anchor")
 	offset := d.text.sourceOffset(d.text.yamlLines[c.first+line-1])
 	d.warn(code, d.in.path, d.text.sourceLine(offset), prefix+model.ClipRaw(message))
 }
@@ -123,7 +138,7 @@ func (d *document) contentOffset(n *yaml.Node, i int) int {
 // written returns the text of a scalar as it stands in the source, and whether
 // it holds a template action.
 func (d *document) written(n *yaml.Node) (raw string, templated bool) {
-	if d.text.segments == nil {
+	if !d.text.isRendered() {
 		return n.Value, false
 	}
 	offset := d.offset(n)
@@ -131,6 +146,10 @@ func (d *document) written(n *yaml.Node) (raw string, templated bool) {
 		offset = d.contentOffset(&yaml.Node{Line: n.Line, Style: yaml.LiteralStyle}, 0)
 	}
 	raw = d.text.restOfLine(offset)
+	if d.text.outer != nil { // the string that holds the text can be on one line
+		raw, _, _ = strings.Cut(raw, `\n`)
+		raw = strings.ReplaceAll(raw, `\"`, `"`)
+	}
 	templated = strings.Contains(raw, "{{")
 	if !templated && strings.Contains(raw, n.Value) {
 		return n.Value, false

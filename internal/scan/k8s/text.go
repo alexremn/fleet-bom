@@ -16,6 +16,7 @@ type text struct {
 	source      string
 	yaml        string
 	segments    []segment // nil when yaml is source
+	outer       *text     // the text that holds this one in a string; segments then lead to its YAML
 	sourceLines []int     // offset of every line of source
 	hidden      []hiddenValue
 	yamlLines   []int // offset of every line of yaml, as the YAML parser counts
@@ -94,8 +95,32 @@ func (t *text) yamlOffset(line, column int) int {
 	return offset
 }
 
+// isRendered reports whether the YAML was made from a template.
+func (t *text) isRendered() bool {
+	if t.outer != nil {
+		return t.outer.isRendered()
+	}
+	return t.segments != nil
+}
+
+// level returns how many strings the text stands in.
+func (t *text) level() int {
+	if t.outer != nil {
+		return 1 + t.outer.level()
+	}
+	return 0
+}
+
 // sourceOffset maps an offset of the YAML to the source.
 func (t *text) sourceOffset(offset int) int {
+	if t.outer != nil {
+		return t.outer.sourceOffset(t.originOf(offset))
+	}
+	return t.originOf(offset)
+}
+
+// originOf maps an offset of the YAML to the text it was made from.
+func (t *text) originOf(offset int) int {
 	if t.segments == nil {
 		return offset
 	}
@@ -115,7 +140,7 @@ func (t *text) sourceLine(offset int) int {
 // quote returns the source line at an offset for a message about content, which
 // in a template can hold text from a values file.
 func (t *text) quote(offset int, content string) string {
-	if t.segments == nil {
+	if !t.isRendered() {
 		return content
 	}
 	return strings.TrimSpace(t.restOfLine(t.sourceLines[t.sourceLine(offset)-1]))
@@ -175,7 +200,7 @@ func (t *text) chunks() []chunk {
 		case isStart && (rest == "" || rest[0] == ' ' || rest[0] == '\t'):
 			cut(i, i)
 			hasContent = isContent(rest)
-		case line == "...":
+		case line == "..." || strings.HasPrefix(line, "... ") || strings.HasPrefix(line, "...\t"):
 			cut(i, i+1)
 		case isContent(line) && line[0] != '%':
 			hasContent = true

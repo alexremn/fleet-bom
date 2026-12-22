@@ -69,7 +69,7 @@ func (e *extractor) yamlFile(file string) {
 		return // a template of something else, such as Terraform's user data
 	}
 	src, ok := e.read(file)
-	if !ok || !in.isValues && !inTemplates && !mentionsKubernetes(src) && !imageKey.MatchString(src) {
+	if !ok || !in.isValues && !inTemplates && !mentionsKubernetes(src) && !imageKey.MatchString(src) && !mentionsPatch(src) {
 		return
 	}
 	hasManifest := strings.Contains(src, "apiVersion")
@@ -153,8 +153,9 @@ func mentionsKubernetes(src string) bool {
 	return strings.Contains(src, "apiVersion") || mentionsGates(src)
 }
 
-// imageKey finds a key that can name an image or a chart in any kind of YAML file.
-var imageKey = regexp.MustCompile(`(?i)(?:image[a-z_]*|repo|repository|repourl|helmcharts)["']?[ \t]*:`)
+// imageKey finds a key that can name an image or a chart in any kind of YAML
+// file, also in JSON in a string: \"image\":.
+var imageKey = regexp.MustCompile(`(?i)(?:image[a-z_]*|repo|repository|repourl|helmcharts)\\?["']?[ \t]*:`)
 
 // mentionsAny reports whether a text can name anything we look for. Most
 // partials that are not YAML are messages and scripts.
