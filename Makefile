@@ -3,7 +3,7 @@ PKG ?= ./...
 DIR ?= .
 ARGS ?=
 GO_IMAGE ?= golang:1.26
-LINT_IMAGE ?= golangci/golangci-lint:v2.15.0
+LINT_IMAGE ?= golangci/golangci-lint:v2.16.0
 GOVULNCHECK ?= golang.org/x/vuln/cmd/govulncheck@v1.11.0
 
 BINARY := fleet-bom
