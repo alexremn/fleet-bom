@@ -22,11 +22,11 @@ func fakeGitHub(t *testing.T) (baseURL string) {
 	answers := map[string]string{
 		"/orgs/acme/repos": `[{"full_name":"acme/api","default_branch":"main"},{"full_name":"acme/web","default_branch":"main"},` +
 			`{"full_name":"acme/old","default_branch":"main","archived":true}]`,
-		"/repos/acme/api":                `{"full_name":"acme/api","default_branch":"main"}`,
-		"/repos/acme/api/git/trees/main": `{"tree":[{"path":".nvmrc","mode":"100644","type":"blob","sha":"a1","size":7}]}`,
-		"/repos/acme/api/git/blobs/a1":   criticalNvmrc,
-		"/repos/acme/web/git/trees/main": `{"tree":[{"path":".nvmrc","mode":"100644","type":"blob","sha":"b1","size":8}]}`,
-		"/repos/acme/web/git/blobs/b1":   cleanNvmrc,
+		"/repos/acme/api": `{"full_name":"acme/api","default_branch":"main"}`,
+		"/repos/acme/api/git/trees/refs/heads/main": `{"tree":[{"path":".nvmrc","mode":"100644","type":"blob","sha":"a1","size":7}]}`,
+		"/repos/acme/api/git/blobs/a1":              criticalNvmrc,
+		"/repos/acme/web/git/trees/refs/heads/main": `{"tree":[{"path":".nvmrc","mode":"100644","type":"blob","sha":"b1","size":8}]}`,
+		"/repos/acme/web/git/blobs/b1":              cleanNvmrc,
 	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		answer, ok := answers[r.URL.Path]
@@ -74,6 +74,16 @@ func TestAnEmptyOrgIsNotAScanOfTheWorkingDirectory(t *testing.T) {
 
 	wantUsageError(t, invokeWith(t.Context(), t, env, "scan", "--org", ""), "no organisation")
 	wantUsageError(t, invokeWith(t.Context(), t, env, "scan", "--repos", ""), "no repository")
+}
+
+func TestAnEmptyOrgOrRepositoryListNextToTheOtherIsAnError(t *testing.T) {
+	env := map[string]string{"GITHUB_API_URL": fakeGitHub(t), "GITHUB_TOKEN": testToken}
+
+	for _, args := range [][]string{{"scan"}, {"query", "node"}} {
+		wantUsageError(t, invokeWith(t.Context(), t, env, append(args, "--org", "", "--repos", "acme/web")...), "--org is empty")
+		wantUsageError(t, invokeWith(t.Context(), t, env, append(args, "--org", " ", "--repos", "acme/web")...), "--org is empty")
+		wantUsageError(t, invokeWith(t.Context(), t, env, append(args, "--org", "acme", "--repos", "")...), "--repos is empty")
+	}
 }
 
 func TestTheTokenIsInNoOutput(t *testing.T) {

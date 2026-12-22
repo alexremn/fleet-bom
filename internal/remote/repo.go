@@ -61,9 +61,11 @@ func (c *client) read(ctx context.Context, r repository, extraIgnore []byte) (*m
 	}
 
 	d := &download{client: c, name: r.FullName, blobs: map[string]entry{}, files: map[string]file{}}
-	var paths, links []string
+	var paths, links, submodules []string
 	for _, e := range entries {
 		switch {
+		case e.Type == "commit":
+			submodules = append(submodules, e.Path)
 		case e.Type != "blob":
 		case e.Mode == symlinkMode:
 			links = append(links, e.Path)
@@ -85,6 +87,15 @@ func (c *client) read(ctx context.Context, r repository, extraIgnore []byte) (*m
 		warnings = append(warnings, model.Warning{
 			Code: model.NoteSymlink, Repo: r.FullName, File: link, Message: "symbolic link not followed",
 		})
+	}
+	for _, dir := range submodules {
+		// Filter knows files, so it is asked about some inside.
+		inside := []string{dir + "/Dockerfile", dir + "/package.json", dir + "/main.tf"}
+		if len(scan.Filter(inside, ignore, extraIgnore)) > 0 {
+			warnings = append(warnings, model.Warning{
+				Code: model.NoteNested, Repo: r.FullName, File: dir, Message: "submodule not read; scan its repository as well",
+			})
+		}
 	}
 	parallel(maxRequests, paths, func(path string) {
 		if path != scan.IgnoreFile {
@@ -126,9 +137,10 @@ func (d *download) failures(ctx context.Context) ([]model.Warning, error) {
 	return warnings, nil
 }
 
-// tree lists the default branch. A slash in its name must be escaped.
+// tree lists the default branch, by its full name: a tag can have the same short
+// one. A slash in it must be escaped.
 func (c *client) tree(ctx context.Context, r repository) (entries []entry, truncated bool, err error) {
-	u, err := c.url("/repos/" + r.FullName + "/git/trees/" + url.PathEscape(r.DefaultBranch) + "?recursive=1")
+	u, err := c.url("/repos/" + r.FullName + "/git/trees/" + url.PathEscape("refs/heads/"+r.DefaultBranch) + "?recursive=1")
 	if err != nil {
 		return nil, false, err
 	}

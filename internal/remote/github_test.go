@@ -105,7 +105,7 @@ func sha(path string) string { return fmt.Sprintf("%x", sha1.Sum([]byte(path))) 
 func blobPath(repo, path string) string { return "/repos/" + repo + "/git/blobs/" + sha(path) }
 
 func treePath(repo, branch string) string {
-	return "/repos/" + repo + "/git/trees/" + url.PathEscape(branch)
+	return "/repos/" + repo + "/git/trees/" + url.PathEscape("refs/heads/"+branch)
 }
 
 func entry(path, mode, kind string, size int) object {
