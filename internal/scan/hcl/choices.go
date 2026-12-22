@@ -2,11 +2,7 @@
 
 package hcl
 
-import (
-	"slices"
-
-	"github.com/hashicorp/hcl/v2/hclsyntax"
-)
+import "github.com/hashicorp/hcl/v2/hclsyntax"
 
 const (
 	// maxChoices bounds how many alternatives of one value are reported.
@@ -160,13 +156,37 @@ func (c *chooser) call(e *hclsyntax.FunctionCallExpr) []hclsyntax.Expression {
 	case "coalesce", "try":
 		return c.expandAll(e.Args)
 	case "lookup":
-		return c.expandAll(slices.Concat(c.members(e.Args[0], "", false), e.Args[min(2, len(e.Args)):]))
+		return c.lookup(e)
 	case "element", "one":
 		return c.expandAll(c.members(e.Args[0], "", false))
 	case "tostring", "trimspace", "chomp", "lower", "sensitive", "nonsensitive", "toset", "tolist", "tomap":
 		return c.expand(e.Args[0])
 	}
 	return nil
+}
+
+// lookup returns the default of a lookup() and the member with its key, of every
+// object that the first argument can be; all members when the key is not
+// written there. The call itself is part of the list when it can give more.
+func (c *chooser) lookup(e *hclsyntax.FunctionCallExpr) []hclsyntax.Expression {
+	if len(e.Args) < 2 {
+		return nil
+	}
+	key := c.r.text(e.Args[1])
+	isWritten := key.why == "" && len(e.Args[1].Variables()) == 0
+	var values []hclsyntax.Expression
+	isOpen := false
+	for _, from := range c.expand(e.Args[0]) {
+		found := c.members(from, key.value, isWritten)
+		values = append(values, found...)
+		o, _ := c.r.object(from)
+		isOpen = isOpen || len(found) == 0 && (o == nil || o.open != "")
+	}
+	values = c.expandAll(append(values, e.Args[2:]...))
+	if isOpen {
+		values = append(values, e)
+	}
+	return values
 }
 
 // members returns one member of a collection, or all when the key is unknown.

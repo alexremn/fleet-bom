@@ -198,6 +198,11 @@ func (out *output) extractUnit(files, varFiles []file, inserted *outside) {
 			break
 		}
 	}
+	if budget > 0 && inserted.nestedWork <= 0 {
+		out.warnings = append(out.warnings, model.Warning{
+			Code: model.WarnParse, File: files[0].path, Message: "objects are too large to find every cluster version in them",
+		})
+	}
 	if inserted.full {
 		out.warnings = append(out.warnings, model.Warning{
 			Code: model.WarnTooLarge, File: files[0].path,

@@ -18,6 +18,8 @@ import (
 type place struct {
 	source, name, dir string
 	isNamedByDir      bool
+	keys              string // of the objects around a value, those that can name another platform
+	isNodeGroup       bool   // inside of node groups
 }
 
 var (
@@ -26,18 +28,29 @@ var (
 	// otherKubernetes names other platforms that run Kubernetes. Only whole
 	// words count, here and below: "brokers" is not OKE.
 	otherKubernetes = words(`gke|aks|doks|oke|lke|openshift`)
+	otherCloud      = words(`google|azure|azurerm|digitalocean|linode`)
+	awsName         = words(`aws`)
 	// weakEvidence names what else can have a cluster version. It does not
 	// count when the input, the name or the source has a word of unless.
 	weakEvidence = []struct{ names, unless *regexp.Regexp }{
-		{words(`google|azure|azurerm|digitalocean|linode`), words(`aws`)},
+		{otherCloud, awsName},
 		{words(`kafka|msk|redis|memcached|aurora|rds|redshift|postgres|postgresql|mysql|mariadb|mongodb|documentdb|cassandra|` +
 			`opensearch|elasticsearch|vault|consul|nomad|istio`), words(`k8s|kubernetes`)},
 	}
+
+	// nodeGroups names an object whose keys are names of node groups.
+	nodeGroups = regexp.MustCompile(`(?i)node[_-]?(?:group|pool)|worker`)
 
 	sourceScheme     = regexp.MustCompile(`^(?:[a-z0-9]+::)?(?:[a-z0-9+]+://)?`)
 	registryAddress  = regexp.MustCompile(`^(?:[\w.\-]+\.[\w.\-]+/)?[\w\-]+/[\w\-]+/[a-z0-9]+$`)
 	gitHostShorthand = regexp.MustCompile(`^(?:github\.com|gitlab\.com|bitbucket\.org)/`)
 )
+
+// maxName is how much of a name or source is searched for platforms. That is
+// done for every object in a module.
+const maxName = 512
+
+func clipName(s string) string { return s[:min(len(s), maxName)] }
 
 func words(alternatives string) *regexp.Regexp {
 	return regexp.MustCompile(`(?i)(?:^|[^a-z])(?:` + alternatives + `)(?:[^a-z]|$)`)
@@ -56,13 +69,56 @@ func (p place) isOther(input string) bool {
 		return true
 	}
 	source, dir := sourceNames(p.source)
-	names, all := p.name+" "+source, input+" "+p.name+" "+p.source
+	names, all := p.name+" "+p.keys+" "+source, input+" "+p.name+" "+p.keys+" "+p.source
+	return namesOther(names, all) || otherKubernetes.MatchString(names) || otherKubernetes.MatchString(dir)
+}
+
+// namesOther reports whether names have weak evidence that nothing in all refutes.
+func namesOther(names, all string) bool {
 	for _, evidence := range weakEvidence {
 		if evidence.names.MatchString(names) && !evidence.unless.MatchString(all) {
 			return true
 		}
 	}
-	return otherKubernetes.MatchString(names) || otherKubernetes.MatchString(dir)
+	return false
+}
+
+// inside returns the place of what an object holds under a key. A key that
+// names a platform says more than everything around it. A key such as "vault"
+// does not say as much, and nothing in the name of a node group: those are often
+// named after what runs on them. Only the words that count are kept, so that there are few
+// different places in one module.
+func (p place) inside(key string) place {
+	key = clipName(key)
+	isNodeGroup := p.isNodeGroup || nodeGroups.MatchString(key)
+	if namesEKS(key) {
+		p = place{name: "eks"}
+	} else {
+		p = p.withEvidence(key)
+	}
+	p.isNodeGroup = isNodeGroup
+	return p
+}
+
+func (p place) withEvidence(key string) place {
+	platform := otherKubernetes.FindString(key)
+	if platform == "" && !awsName.MatchString(key) {
+		platform = otherCloud.FindString(key)
+	}
+	if platform != "" {
+		return place{name: strings.ToLower(platform)}
+	}
+	if p.isNodeGroup {
+		return p
+	}
+	for _, evidence := range weakEvidence {
+		for _, words := range []*regexp.Regexp{evidence.names, evidence.unless} {
+			if word := words.FindString(key); word != "" && !words.MatchString(p.keys) {
+				p.keys += " " + strings.ToLower(word)
+			}
+		}
+	}
+	return p
 }
 
 // sourceNames returns the part of a module source that names the module, and
@@ -85,21 +141,22 @@ func sourceNames(source string) (name, dir string) {
 	return address[strings.LastIndexAny(address, "/:")+1:] + "//" + inner, ""
 }
 
-// clusterVersion reads the Kubernetes version a module is called with.
+// clusterVersion reads the Kubernetes version among the arguments of a module,
+// or among the members of an object in them.
 func (x *extraction) clusterVersion(s settings, p place) {
 	for _, name := range []string{"eks_version", "eks_cluster_version"} {
 		if v, ok := s[name]; ok {
-			x.eksReference(v)
+			x.foundVersion(name, v, false)
 		}
 	}
 	for _, name := range []string{"cluster_version", "kubernetes_version", "k8s_version"} {
 		v, ok := s[name]
 		switch {
 		case !ok:
-		case p.isEKS():
-			x.eksReference(v)
-		case !p.isOther(name):
-			x.assumedEKS(name, v)
+		case p.isEKS() && !namesOther(p.keys, name+" "+p.keys):
+			x.foundVersion(name, v, false)
+		case p.isEKS() || !p.isOther(name):
+			x.foundVersion(name, v, true)
 		}
 	}
 }
