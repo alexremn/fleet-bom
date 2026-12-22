@@ -3,6 +3,7 @@
 package dockerfile
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 
@@ -68,11 +69,17 @@ func (m manager) takesNext(flag string) bool {
 
 var (
 	epoch = regexp.MustCompile(`^\d+:`)
-	// The version is in the name: php82-fpm, php7, php8.2-cli, python3.12-venv.
-	phpPackage    = regexp.MustCompile(`^(?:libapache2-mod-)?php(\d)\.?(\d*)(?:-.+)?$`)
-	pythonPackage = regexp.MustCompile(`^python(\d\.\d+)(?:-.+)?$`)
+	// lastNumber is a pin that can go on with another digit: "26.1*" is 26.10 too.
+	lastNumber = regexp.MustCompile(`^(?:\d+\.){1,2}[1-9]\d*$`)
+	// The version is in the name: php82-fpm, php7, php8.2-cli, python3.12-venv,
+	// and in Wolfi php-8.2-fpm, python-3.12, nodejs-26.
+	phpPackage    = regexp.MustCompile(`^(?:libapache2-mod-)?php-?(\d)\.?(\d*)(?:-.+)?$`)
+	pythonPackage = regexp.MustCompile(`^python-?(\d\.\d+)(?:-.+)?$`)
+	nodePackage   = regexp.MustCompile(`^nodejs-(\d+)(?:-minimal(?:-compat)?)?$`)
 	// openPackage is the name of a runtime with an unknown rest: php${V}-fpm.
-	openPackage = regexp.MustCompile(`^(?:libapache2-mod-)?(nodejs|php|python)[\d.]*` + model.Unknown)
+	openPackage = regexp.MustCompile(`^(?:libapache2-mod-)?(nodejs|php|python)(?:-?\d[\d.]*)?` + model.Unknown)
+	// openName can be a runtime of Wolfi or an extension: php-$V.
+	openName = regexp.MustCompile(`^(?:nodejs|php|python)-` + model.Unknown)
 )
 
 // runtimePackage reads name[=version] of apk or apt as the runtime it installs.
@@ -91,6 +98,8 @@ func runtimePackage(text string) (c model.Component, ok bool) {
 			runtime, named = "php", strings.TrimSuffix(m[1]+"."+m[2], ".")
 		} else if m := pythonPackage.FindStringSubmatch(name); m != nil {
 			runtime, named = "python", m[1]
+		} else if m := nodePackage.FindStringSubmatch(name); m != nil {
+			runtime, named = "node", m[1]
 		} else if m := openPackage.FindStringSubmatch(name); m != nil {
 			runtime, pin = m[1], model.Unknown
 		} else {
@@ -139,5 +148,9 @@ func pinSpec(pin string) version.Spec {
 		return version.ParseSpec(pin, version.Semver)
 	}
 	// apt accepts a wildcard: "26.*", "26.3.0*".
-	return version.ParseTag(strings.TrimSuffix(strings.TrimSuffix(pin, "*"), "."))
+	start, isWildcard := strings.CutSuffix(pin, "*")
+	if isWildcard && lastNumber.MatchString(start) {
+		return version.ParseSpec(fmt.Sprintf("%s || >=%[1]s0 <=%[1]s9", start), version.Semver)
+	}
+	return version.ParseTag(strings.TrimSuffix(start, "."))
 }
