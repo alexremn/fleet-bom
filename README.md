@@ -1,7 +1,6 @@
 # fleet-bom
 
 [![release](https://img.shields.io/github/v/release/alexremn/fleet-bom?sort=semver&color=blue)](https://github.com/alexremn/fleet-bom/releases)
-[![CI](https://github.com/alexremn/fleet-bom/actions/workflows/ci.yml/badge.svg)](https://github.com/alexremn/fleet-bom/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/alexremn/fleet-bom.svg)](https://pkg.go.dev/github.com/alexremn/fleet-bom)
 [![License](https://img.shields.io/github/license/alexremn/fleet-bom)](LICENSE)
 
