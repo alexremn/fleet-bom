@@ -118,6 +118,9 @@ func (d *document) reveal(n *yaml.Node) (actual, shown string) {
 }
 
 func (t *text) hiddenAt(out int) *hiddenValue {
+	if t.outer != nil {
+		return t.outer.hiddenAt(t.originOf(out))
+	}
 	i := sort.Search(len(t.hidden), func(i int) bool { return t.hidden[i].out >= out })
 	if i == len(t.hidden) || t.hidden[i].out != out {
 		return nil

@@ -307,10 +307,9 @@ data:
   x: |
     image: node:26.1.0
 `})
-	got.expect(t, "app.yaml", model.KindImage)
+	got.expect(t, "app.yaml", model.KindImage, want{"php", "php 8.2"})
 	got.expectWarnings(t,
 		"unresolved app.yaml:7 image in embedded text is not read: image: node:26.1.0",
-		"unresolved app.yaml:11 image in embedded text is not read: image: php:8.2",
 		"unresolved app.yaml:14 image in embedded text is not read: image: redis:7.2")
 }
 

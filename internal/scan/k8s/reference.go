@@ -33,8 +33,9 @@ func (r reference) String() string {
 const maxReference = 1024
 
 // substitution is a part of a value that another tool fills in: envsubst and
-// Flux, make and Azure Pipelines, and any template language with "{{".
-var substitution = regexp.MustCompile(`\$\{[^}]*\}|\$\([^)]*\)|\{\{.*?\}\}`)
+// Flux, make and Azure Pipelines, a variable without braces as in GitLab CI, and
+// any template language with "{{".
+var substitution = regexp.MustCompile(`\$\{[^}]*\}|\$\([^)]*\)|\$[A-Za-z_]\w*|\{\{.*?\}\}`)
 
 func isPlaceholder(s string) bool {
 	return strings.Contains(s, model.Unknown) || strings.Contains(s, "{{") || strings.Contains(s, "$")
@@ -70,7 +71,7 @@ func (d *document) newHiddenImage(ref, actual, shown, raw string, n *yaml.Node) 
 	}
 	if isPlaceholder(ref) {
 		problem := "image name is not static: "
-		if d.text.segments != nil {
+		if d.text.isRendered() {
 			problem = "image name is templated: "
 		}
 		d.note(d.offset(n), problem+raw)

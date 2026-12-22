@@ -98,9 +98,14 @@ func (d *document) kustomizedImage(f fields) {
 	if at == nil {
 		return // the entry changes nothing
 	}
-	ref := reference{repository: cmp.Or(f.text("newName"), f.text("name")), tag: f.text("newTag"), digest: f.text("digest")}.String()
+	name := cmp.Or(f.text("newName"), f.text("name"))
+	if name == "" && f.text("newTag") != "" { // set by an operation of a patch
+		d.note(d.offset(at), "image tag without a repository")
+		return
+	}
+	ref := reference{repository: name, tag: f.text("newTag"), digest: f.text("digest")}.String()
 	raw, templated := d.written(at)
-	if d.text.segments == nil {
+	if !d.text.isRendered() {
 		raw = ref
 	}
 	if c, ok := d.newImage(ref, raw, at); ok {
@@ -290,8 +295,8 @@ func (d *document) overridden(p place) fields {
 // embeddedImage finds a line of embedded YAML that names an image.
 var embeddedImage = regexp.MustCompile(`(?m)^[ \t]*(?:-[ \t]+)*(?:image|repository):[ \t]+([^\s#].*)$`)
 
-// embeddedImages mentions the images in a text that holds YAML, such as a
-// patch or the Helm values of an Argo CD application. It is not read further.
+// embeddedImages mentions the images in a text that holds YAML, such as the Helm
+// values of an Argo CD application. It is not read further.
 func (d *document) embeddedImages(n *yaml.Node, p place) {
 	if p.data || d.searched[n] || !strings.Contains(n.Value, "\n") {
 		return
