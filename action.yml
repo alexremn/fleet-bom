@@ -55,7 +55,7 @@ outputs:
     description: 0 for no match, 2 for matches at or above fail-on, 1 for an error or an incomplete scan.
     value: ${{ steps.scan.outputs.exit-code }}
   sarif-file:
-    description: Path of the SARIF report, for github/codeql-action/upload-sarif.
+    description: Path of the SARIF report, for github/codeql-action/upload-sarif. Empty when the scan could not start.
     value: ${{ steps.scan.outputs.sarif-file }}
 
 runs:

@@ -21,7 +21,10 @@ for a in "$@"; do
 	prev=$a
 done
 printf '%s\0' "$@" >"$STUB_LOG/args.$format"
-echo "report:$format"
+[ -n "$STUB_NO_REPORT" ] || echo "report:$format"
+if [ "$format" = markdown ] && [ -n "$STUB_MARKDOWN_ROWS" ]; then
+	yes '| a row of the report with a fixed length |' | head -n "$STUB_MARKDOWN_ROWS"
+fi
 echo "${STUB_STDERR:-stderr of $format}" >&2
 [ "$format" = sarif ] && exit "$STUB_EXIT"
 exit 1
@@ -74,7 +77,7 @@ func writeExecutable(t *testing.T, path, body string) {
 func toolsOnly(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	for _, tool := range []string{"bash", "cp", "dirname", "mkdir", "touch"} {
+	for _, tool := range []string{"bash", "cat", "cp", "dirname", "head", "mkdir", "sed", "touch", "wc", "yes"} {
 		path, err := exec.LookPath(tool)
 		if err != nil {
 			t.Fatal(err)
