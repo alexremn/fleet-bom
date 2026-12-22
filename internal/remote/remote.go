@@ -154,6 +154,7 @@ func (c *client) selected(ctx context.Context, cfg Config, found *warnings) ([]r
 // fails, the ones already listed are returned and the rest is a warning.
 func (c *client) organisation(ctx context.Context, org string, found *warnings) ([]repository, error) {
 	var listed []repository
+	isPartial := false
 	next, err := c.url("/orgs/" + org + "/repos?per_page=100&type=all")
 	for err == nil && next != nil {
 		var page []repository
@@ -167,7 +168,14 @@ func (c *client) organisation(ctx context.Context, org string, found *warnings) 
 			}
 		}
 		listed = append(listed, page...)
+		if strings.HasPrefix(header.Get("X-GitHub-SSO"), "partial-results") {
+			isPartial = true
+		}
 		next, err = c.nextPage(next, header)
+	}
+	if isPartial {
+		found.add(failure(org, "", errors.New("cannot list every repository of the organisation: "+
+			"the token is not authorised for its single sign-on")))
 	}
 	var failed *requestError
 	switch {

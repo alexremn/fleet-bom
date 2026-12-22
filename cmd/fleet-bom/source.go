@@ -53,6 +53,13 @@ func (f *sourceFlags) source(cmd *cobra.Command, paths []string) (source, error)
 	if src.isRemote && len(paths) > 0 {
 		return source{}, fmt.Errorf("--org and --repos read from GitHub and take no path: %s", strings.Join(paths, " "))
 	}
+	// Next to the other flag an empty one would go unnoticed.
+	if f.org != "" && cmd.Flags().Changed("repos") && len(f.repos) == 0 {
+		return source{}, errors.New("--repos is empty")
+	}
+	if len(f.repos) > 0 && cmd.Flags().Changed("org") && strings.TrimSpace(f.org) == "" {
+		return source{}, errors.New("--org is empty")
+	}
 	if !src.isRemote && len(paths) == 0 {
 		src.paths = []string{"."}
 	}

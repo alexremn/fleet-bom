@@ -64,6 +64,21 @@ func TestFailedLaterPageIsAWarningAndListedRepositoriesAreRead(t *testing.T) {
 	}
 }
 
+func TestAListingThatSingleSignOnCutsShortIsAWarning(t *testing.T) {
+	gh := newGitHub(t)
+	gh.repo("acme/a", nil)
+	gh.on("/orgs/acme/repos", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-GitHub-SSO", "partial-results; organizations=21955855")
+		reply([]object{info("acme/a", "main", false)})(w, r)
+	})
+
+	res := gh.each(t.Context(), remote.Config{Org: "acme"})
+
+	wantNames(t, res, "acme/a")
+	wantWarnings(t, res, fetchWarning("acme", "",
+		"cannot list every repository of the organisation: the token is not authorised for its single sign-on"))
+}
+
 func TestArchivedRepositoriesAreSkippedUnlessNamed(t *testing.T) {
 	gh := newGitHub(t)
 	gh.repo("acme/live", nil)
@@ -117,7 +132,7 @@ func TestDefaultBranchIsReadAndItsNameIsEscaped(t *testing.T) {
 	res := gh.clean(t, remote.Config{Repos: []string{"acme/api"}})
 
 	wantFiles(t, res, "acme/api", files)
-	if path := "/repos/acme/api/git/trees/release%2F1.x%2350%25%3F"; gh.count(path) != 1 {
+	if path := "/repos/acme/api/git/trees/refs%2Fheads%2Frelease%2F1.x%2350%25%3F"; gh.count(path) != 1 {
 		t.Errorf("requests = %q, want %s", gh.paths(), path)
 	}
 }
@@ -125,7 +140,7 @@ func TestDefaultBranchIsReadAndItsNameIsEscaped(t *testing.T) {
 func TestBaseURLMayHaveAPath(t *testing.T) {
 	gh := newGitHub(t)
 	gh.on("/api/v3/repos/acme/api", reply(info("acme/api", "main", false)))
-	gh.on("/api/v3/repos/acme/api/git/trees/main", reply(object{"tree": []object{}}))
+	gh.on("/api/v3/repos/acme/api/git/trees/refs%2Fheads%2Fmain", reply(object{"tree": []object{}}))
 
 	wantNames(t, gh.clean(t, remote.Config{BaseURL: gh.URL + "/api/v3/", Repos: []string{"acme/api"}}), "acme/api")
 }
@@ -145,16 +160,21 @@ func TestTruncatedTreeIsReadAndWarns(t *testing.T) {
 	})
 }
 
-func TestSubmodulesAndDirectoriesAreSkipped(t *testing.T) {
+func TestSkippedSubmoduleIsNoted(t *testing.T) {
 	gh := newGitHub(t)
 	gh.repo("acme/api", nil)
 	files := map[string]string{"a.yaml": "a: 1", "run.yaml": "b: 1"}
 	gh.tree("acme/api", "main", files, object{"tree": []object{
 		entry("a.yaml", "100644", "blob", 4), entry("run.yaml", "100755", "blob", 4),
-		entry("sub.yaml", "160000", "commit", 0), entry("dir.yaml", "040000", "tree", 0),
+		entry("services/web", "160000", "commit", 0), entry("dir.yaml", "040000", "tree", 0),
+		entry("vendor/lib", "160000", "commit", 0), entry("old", "160000", "commit", 0),
 	}})
 
-	wantFiles(t, gh.clean(t, remote.Config{Repos: []string{"acme/api"}}), "acme/api", files)
+	res := gh.each(t.Context(), remote.Config{Repos: []string{"acme/api"}, ExtraIgnore: []byte("/old/\nDockerfile\n")})
+
+	wantFiles(t, res, "acme/api", files)
+	wantWarnings(t, res, model.Warning{Code: model.NoteNested, Repo: "acme/api", File: "services/web",
+		Message: "submodule not read; scan its repository as well"})
 }
 
 func TestSymlinkThatCouldHideAFileIsNoted(t *testing.T) {
@@ -317,7 +337,7 @@ func TestAnswerThatIsNotWhatWasAskedForIsNotAnEmptyRepository(t *testing.T) {
 
 	wantNames(t, res)
 	wantWarnings(t, res,
-		fetchWarning("acme/api", "", "GET /repos/acme/api/git/trees/main: unexpected answer"),
+		fetchWarning("acme/api", "", "GET /repos/acme/api/git/trees/refs%2Fheads%2Fmain: unexpected answer"),
 		fetchWarning("acme/web", "", "GET /repos/acme/web: unexpected answer"))
 }
 
