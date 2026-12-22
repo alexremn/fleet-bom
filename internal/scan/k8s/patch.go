@@ -145,6 +145,11 @@ func valueAt(path *yaml.Node, keys string, value *yaml.Node) *yaml.Node {
 func (d *document) innerText(n *yaml.Node) *text {
 	outer := d.text
 	start, escape := outer.yamlOffset(d.first+n.Line, d.indent+n.Column), byte(0)
+	if d.indent+n.Column > maxLine { // the offset is not that of the scalar, so there is nothing to align
+		t := newText(outer.source, outer.sourceLines, n.Value, []segment{{0, start, 0}})
+		t.outer, t.hidden = outer, outer.hidden
+		return t
+	}
 	start += len(properties.FindString(outer.yaml[start:]))
 	switch {
 	case n.Style&(yaml.LiteralStyle|yaml.FoldedStyle) != 0:
