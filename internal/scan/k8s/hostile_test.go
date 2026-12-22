@@ -52,6 +52,7 @@ func TestHostileFilesAreReadInReasonableTime(t *testing.T) {
 		"aliases of a large patch":        {"a.yaml": "a: &a |\n" + repeat("  image: a:1\n", mb) + "patches:\n" + strings.Repeat("- *a\n- patch: *a\n", 40_000)},
 		"many alias bombs in patches":     {"a.yaml": repeat("- patch: |\n    "+strings.ReplaceAll(aliasBomb(""), "\n", "\n    ")+"image: a\n", mb)},
 		"patches in patches":              {"a.yaml": nestedPatches(800)},
+		"patches on one line":             {"a.yaml": "patches: ['image: a:1', " + repeat(" ", mb) + repeat("'image: a:1', ", mb) + "]\n"},
 		"patch full of escapes":           {"a.yaml": `patch: "[` + repeat(`\"\x61\n\", `, mb) + `{\"image\": \"a\"}]"` + "\n"},
 		"actions after a long key":        chartWith("", strings.Repeat("a", 4000)+": "+strings.Repeat("{{- toYaml .x }}", 45_000)),
 	} {
