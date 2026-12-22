@@ -1,15 +1,18 @@
 name: release-smoke
-# Uses the published Action as another repository does, at a release. Dependabot
-# moves the pin to each new release. Run it after a release. The binaries job
-# checks the latest release on Intel macOS and Windows.
+# binaries: runs every released program; release.yml calls it after a release.
+# smoke: uses the published Action as another repository does. Dependabot moves
+# its pin to each new release; run it by hand after that.
 on:
   workflow_dispatch:
+  workflow_call: # by release.yml
 
 permissions:
   contents: read
 
 jobs:
   smoke:
+    # In the run of a release the pin still names the release before.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,17 +38,24 @@ jobs:
           test "$EXIT_CODE" = 2
           jq -e '.version == "2.1.0" and (.runs[0].results | length) > 0' "$SARIF_FILE"
 
-  # The released programs for the platforms that no other check runs: their
-  # reports must match the example reports of the same release.
+  # The reports of each program must match the example reports of its release.
   binaries:
     strategy:
       fail-fast: false
       matrix:
         include:
+          - os: ubuntu-latest
+            platform: linux_amd64.tar.gz
+          - os: ubuntu-24.04-arm
+            platform: linux_arm64.tar.gz
           - os: macos-15-intel
             platform: darwin_amd64.tar.gz
+          - os: macos-latest
+            platform: darwin_arm64.tar.gz
           - os: windows-latest
             platform: windows_amd64.zip
+          - os: windows-11-arm
+            platform: windows_arm64.zip
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults:
@@ -55,7 +65,12 @@ jobs:
       - id: release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)" >> "$GITHUB_OUTPUT"
+          # The release that was just made, which "latest" does not name when it
+          # is a prerelease; by hand the latest one.
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          tag=$(gh release view ${TAG:+"$TAG"} -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       # The examples as committed, without the line endings Windows would give them.
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
