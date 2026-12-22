@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `java-version`, `ruby-version`, `dotnet-version`, `bun-version` and `deno-version` of setup actions are in the inventory.
+
+### Fixed
+
+These were missed without a warning, or with a note only:
+
+- A runtime that a `RUN` heredoc installs after a text with an apostrophe (`Don't`) in a nested heredoc.
+- The versioned packages of Wolfi and Chainguard images: `apk add nodejs-26 php-8.2 python-3.12`.
+- A Kubernetes version inside an object that a module or Terragrunt is called with, such as that of a node group.
+- Terraform code that Terragrunt writes with `generate`: its providers, modules and resources.
+- A `lookup()` in `each.value` or in a table with an unknown key: every value it can give is reported as possible.
+- A module with a database `engine` but no version, which is now an entry with an unknown version, and one with
+  `engine_version` but no engine, which is a note.
+- Images, charts and feature gates that a patch sets: JSON 6902 operations in a file or inline, and strategic-merge
+  patches in a string, of Kustomize, Argo CD, Flux, Kyverno and Cluster API.
+- What follows the end of a YAML document without a `---`, such as a second JSON value or a line with less indentation.
+  The file is now reported as invalid and read line by line.
+- An image behind a variable without braces, as in GitLab CI: `$CI_REGISTRY/node:26.1.0`. The variable is unknown, as
+  `${CI_REGISTRY}` was. `node:26-$VARIANT` no longer counts as version 26.
+
+Also fixed:
+
+- `--org ""` next to `--repos`, or the reverse, is an error. The empty one was ignored, so that an unset variable in a CI
+  job looked like a clean scan.
+- A remote scan gives a note for each submodule, which it does not read, and a warning when GitHub leaves out repositories
+  of an organisation because the token is not authorised for its single sign-on. It reads the default branch also when a
+  tag has the same name.
+- An apt pin such as `nodejs=26.1*` stands for 26.10 to 26.19 too.
+- A byte order mark in CODEOWNERS no longer disables its first line.
+- The warning about an unknown YAML anchor does not repeat its name, which can be a secret (`password: *hunter2`).
+- The Action cuts a job summary that GitHub would drop because it has more than 1 MiB, and sets the output `sarif-file`
+  only when there is a report.
+
 ## [0.2.1] - 2026-12-20
 
 ### Security

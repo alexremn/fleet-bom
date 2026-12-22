@@ -22,8 +22,9 @@ as `repository:file:line` with the owner from CODEOWNERS. It reads:
   constraints, EKS, RDS and Aurora versions, the charts of `helm_release`, Lambda runtimes, ECS and Cloud Run images, feature gates in user data.
   Module and Terragrunt inputs with an image: `image`, `image_uri`, `*_image`, or a name and tag pair such as
   `image_name` and `image_tag`. For container definitions and user data, the files named by `file()` and `templatefile()` are read too.
-- **GitHub Actions**: `uses:`, the version inputs of the setup actions with their matrix, job and service
-  containers, local actions.
+- **GitHub Actions**: `uses:`, the inputs `node-version`, `go-version`, `python-version`, `php-version`, `java-version`,
+  `ruby-version`, `dotnet-version`, `bun-version` and `deno-version` with their matrix, job and service containers,
+  local actions.
 - **Runtime manifests**: `package.json`, `.nvmrc`, `.node-version`, `go.mod`, `pyproject.toml`,
   `.python-version`, `composer.json`, `.tool-versions`.
 
@@ -132,7 +133,7 @@ narrow is not mistaken for "not used":
 
 ```console
 $ fleet-bom query "php@>=9" examples/fleet/*
-no findings in 4 repositories (45 files, 90 components)
+no findings in 4 repositories (45 files, 91 components)
 note: 1 reference could not be resolved statically (see -o json)
 note: 8 components are named "php", but not with the kind and version of the query: 6 runtime, 2 image
 ```
@@ -281,7 +282,7 @@ registry path, such as `token@node:26`.
 - `sarif` has one run per repository, with paths relative to its root.
 - `github` prints every finding, but GitHub shows at most 10 error, 10 warning and 10 notice annotations for a step and
   50 for a job ([limits](https://github.com/actions/toolkit/blob/main/docs/problem-matchers.md#limitations)). The job
-  summary of the Action has all findings.
+  summary of the Action has all findings up to 1 MB, which is several thousand; a longer one is cut and says so.
 
 A report tells where outdated software runs. Treat it accordingly; see [SECURITY.md](SECURITY.md).
 
@@ -325,16 +326,27 @@ Not read at all:
 - `*.gotmpl`, `*.tf.json`, `.terraform.lock.hcl`, `go.work`, `mise.toml`.
 - Kubernetes manifests and kubelet configurations in JSON, systemd drop-ins and environment files of the kubelet.
 - The strings in a GitLab CI `services` list.
-- Values files: an image under a key that names neither an image nor a repository (`container: node:26`).
+- Values files: an image under a key that names neither an image nor a repository (`container: node:26`), and a plain
+  list of images (`images: [node:26]`).
 - Files that Terraform passes to any other argument than container definitions and user data, with the feature gates
   in them. Hidden and ignored files and symbolic links are not read there either, which gives a note.
 - Terraform and Terragrunt inputs of the form `image = { repository = ..., tag = ... }`. They give no note.
-- Images named only in container arguments or environment variables of Kubernetes manifests.
+- In Terraform modules and Terragrunt inputs: a nested argument that is not known at all
+  (`eks_managed_node_groups = var.groups` without a default), versions in `yamldecode()` or behind a splat, `engine` and
+  `engine_version` in a nested object. They give no note.
+- Files that Terragrunt generates under another name than `*.tf` or `*.tofu`. `contents` from a function such as
+  `templatefile()` give a note.
+- Images named only in container arguments or environment variables of Kubernetes manifests, and manifests in the `data`
+  of a ConfigMap or Secret.
 - Helm values that an Argo CD or Flux object holds as a string (`values: |`); an image in one is counted in a note.
   Argo CD `helm.parameters` are not read and give no note.
+- Patches: an operation whose whole path is templated or that stands in a list under a key without "patch" in its name,
+  inline `transformers` and `generators` of Kustomize, patch files in JSON, and an operation that sets only the version
+  of a chart. An operation that sets only an image tag is a note.
 - Charts of Helmfile, of the Flux `OCIRepository` that a HelmRelease names in `chartRef`, of an Argo CD source without
   `chart` (a chart in a Git repository), and of commands such as `helm install`.
 - Runtimes installed with `dnf`, `yum`, `microdnf` or `curl`.
+- The runtime in an image of another name: `wordpress:6.8-php8.2-apache` is `wordpress`, not PHP.
 - `volta` and `devEngines` in `package.json`, `require-dev` in `composer.json`, Poetry group dependencies.
 - Workflow files outside `.github/workflows` at the root of the repository.
 - Directories named `vendor` and the others under [Choosing files](#choosing-files), with any repository in them.
@@ -350,8 +362,13 @@ Read only in part:
   reported as possible inside the module.
 - A `cluster_version` input of a module, where nothing names the platform, is assumed to be EKS if it has the form
   `1.NN`. It is reported as possible, with the reason "assumed to be EKS".
+- Code that Terragrunt generates is read also with `disable = true`, and with both sides of a `%{ if }`. Its variables
+  are not filled from `inputs`.
+- An RDS or Lambda version that is not resolved is a note, while an unresolved EKS version is a possible finding.
 - Values that set only an image tag, as an umbrella chart does for its dependencies, are a note: the image is unknown.
 - `--build-arg` values are unknown; the `ARG` default is used.
+- The lines of a heredoc in `RUN` are read as commands, because they can be a script. An install command in a text that is
+  only written to a file is reported too.
 - Hyphen ranges (`1.2 - 1.4`) are not understood: possible when declared, an error in a rule or query.
 - Options that allow prereleases without naming one (`allow-prereleases: true` of setup-python, an open Composer or
   PEP 440 range) are treated as releases only, so a rule or query that selects only prereleases does not match them.
@@ -365,6 +382,7 @@ Local and remote scans differ:
 
 - A tracked file that matches `.gitignore` is skipped locally and scanned remotely.
 - Scripts and JSON files named by `file()` and `templatefile()` are read locally only; a remote scan gives a note.
+- Submodules are read locally when they are checked out. A remote scan skips them, which gives a note.
 - Scanning a sub-directory of a repository loses the CODEOWNERS and `.gitignore` files above it, and paths are
   relative to that sub-directory. Scan the root.
 - `--org` cannot tell that the token does not see a private repository; it is simply missing.
