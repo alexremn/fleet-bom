@@ -75,6 +75,25 @@ func TestVersionInputsOfStepsAreRuntimes(t *testing.T) {
 		"9 runtime php@8.2")
 }
 
+func TestVersionInputsOfOtherSetupActionsAreRuntimes(t *testing.T) {
+	expect(t, workflowFile, steps(`      - uses: ./setup
+        with:
+          java-version: 8
+          ruby-version: "3.0"
+          dotnet-version: |
+            6.0.x
+            8.0.100
+          bun-version: 1.0.0
+          deno-version: v1.x
+`),
+		"6 runtime java@8",
+		"7 runtime ruby@3.0",
+		"9 runtime dotnet@6.0.x",
+		"10 runtime dotnet@8.0.100",
+		"11 runtime bun@1.0.0",
+		"12 runtime deno@v1.x")
+}
+
 func TestInputNamesAreCaseInsensitive(t *testing.T) {
 	expect(t, workflowFile, steps("      - uses: ./setup\n        with:\n          Node-Version: 26.1.0\n"),
 		"6 runtime node@26.1.0")

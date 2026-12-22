@@ -29,6 +29,11 @@ var runtimeInputs = []struct{ input, runtime string }{
 	{"go-version", "go"},
 	{"python-version", "python"},
 	{"php-version", "php"},
+	{"java-version", "java"},
+	{"ruby-version", "ruby"},
+	{"dotnet-version", "dotnet"},
+	{"bun-version", "bun"},
+	{"deno-version", "deno"},
 }
 
 func (f *file) uses(n *yaml.Node, s scope) {
