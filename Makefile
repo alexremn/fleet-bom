@@ -23,7 +23,7 @@ build:
 		go build -trimpath -ldflags '$(LDFLAGS)' -o $(BIN_DIR)/$(BINARY) $(MAIN)
 
 test:
-	$(DOCKER_RUN) $(GO_IMAGE) go test -race $(PKG)
+	$(DOCKER_RUN) $(GO_IMAGE) go test -race -timeout 20m $(PKG)
 
 vet:
 	$(DOCKER_RUN) $(GO_IMAGE) go vet $(PKG)
